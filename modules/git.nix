@@ -9,6 +9,36 @@ _: {
     let
       c = pkgs.stubbe.withHash;
 
+      maintenanceReposConfig = "${config.xdg.cacheHome}/git/maintenance-repos.gitconfig";
+
+      discoverMaintenanceRepos = pkgs.stubbe.bashApp {
+        name = "git-maintenance-discover";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          shopt -s nullglob
+          out=${lib.escapeShellArg maintenanceReposConfig}
+          mkdir -p "$(dirname "$out")"
+          tmp=$(mktemp "$out.XXXXXX")
+          trap 'rm -f "$tmp"' EXIT
+          {
+            printf '[maintenance]\n'
+            for repo in ${
+              lib.concatMapStringsSep " " (
+                d: "${lib.escapeShellArg "${config.home.homeDirectory}/${d}"}/*/"
+              ) pkgs.stubbe.repoDirs
+            }; do
+              repo=''${repo%/}
+              [[ -d $repo/.git ]] || continue
+              repo=''${repo//\\/\\\\}
+              repo=''${repo//\"/\\\"}
+              printf '\trepo = "%s"\n' "$repo"
+            done
+          } >"$tmp"
+          mv "$tmp" "$out"
+          trap - EXIT
+        '';
+      };
+
       lazygitSettings = {
         os = {
           edit = "nvim {{filename}}";
@@ -72,14 +102,28 @@ _: {
             name = "Alexander Bugge Stage";
             email = "abs@stubbe.dev";
           };
-          core.untrackedCache = true;
           feature.manyFiles = true;
+          checkout.workers = 0;
+          fetch = {
+            negotiationAlgorithm = "skipping";
+            parallel = 0;
+            writeCommitGraph = true;
+          };
+          pack = {
+            allowPackReuse = "multi";
+            usePathWalk = true;
+          };
+          maintenance.strategy = "incremental";
+          include.path = maintenanceReposConfig;
           init.defaultBranch = "master";
           push.autoSetupRemote = true;
           pull.rebase = false;
           advice.setUpstreamFailure = false;
         };
+        maintenance.enable = true;
       };
+
+      systemd.user.services."git-maintenance@".Service.ExecStartPre = lib.getExe discoverMaintenanceRepos;
 
       home.packages = [ pkgs.gh ];
 
