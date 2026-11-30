@@ -104,6 +104,7 @@ _: {
           };
           feature.manyFiles = true;
           checkout.workers = 0;
+          commitGraph.changedPaths = true;
           fetch = {
             negotiationAlgorithm = "skipping";
             parallel = 0;
