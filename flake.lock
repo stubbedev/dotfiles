@@ -238,11 +238,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795972675,
-        "narHash": "sha256-Ovv05T6Wrl0FltA98dl4AtJQBwwuM5gA0BXHq8ObF40=",
+        "lastModified": 1796058469,
+        "narHash": "sha256-bd6tlpfOiV7w5+FSpDkbEu7vVI6s3ZyDKXLPr9BUCmo=",
         "owner": "stubbedev",
         "repo": "email.nvim",
-        "rev": "9ebee2c606da467f3b10c7c58476f518052db338",
+        "rev": "1b81717c99d2dbe90f3b2eb768b7fcf297c19bb0",
         "type": "github"
       },
       "original": {
