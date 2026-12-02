@@ -97,47 +97,64 @@ _: {
         - **No attribution.** Never add commit trailers, PR lines, footers or annotations crediting yourself, this tool, or a session: no `Co-Authored-By`, no `Claude-Session`, no session URLs, no generated-with lines. Commit messages and PR descriptions carry the change and its rationale only.
       '';
 
-      # Both engines read ~/.claude/skills: Claude Code at that path directly,
-      # Harness because its global skill dirs are $XDG_CONFIG_HOME/harness,
-      # $XDG_CONFIG_HOME/agents, ~/.agents and ~/.claude. One file, no copy to
-      # keep in sync.
-      issuesSkill = ''
+      allIssuesSkill = ''
         ---
-        name: issues
-        description: Review and burn down the open GitHub issues of the current repository in one batch. Lists the issues, reviews each one, groups them logically, then asks the user whether to work on everything, one group or a specific subset, and fixes the chosen groups with parallel sub-agents whose work never overlaps. Each issue is closed as its fix is committed, partially solved ones get a comment saying what landed and what did not, and anything discovered along the way is filed as a new issue. Use this whenever the user mentions GitHub issues in any working sense — "what issues do we have", "triage", "burn down the backlog", "fix these issues", "work through the issues" — or invokes /issues, even when they name no specific issue.
+        name: all-issues
+        description: Sweep every GitHub repository the user owns and fix what is open across all of them in one batch — issues, pull requests (failing checks, conflicts, unanswered review comments, dependency bumps), security alerts (Dependabot, code scanning, secret scanning) and failed CI runs on default branches. Inventories everything, reviews and groups it per repository, asks the user what to work on, then fixes the chosen groups with parallel sub-agents, pushes, and confirms CI goes green. Use this whenever the user wants a cross-repo sweep — "go over all my repos", "fix everything open", "burn down all my PRs and alerts", "what is broken across my GitHub" — or invokes /all-issues. For the current repository alone, use the `issues` skill, which is this sweep scoped to one repository.
         ---
 
-        # Issues
+        # All issues
 
-        Work the open issues of the current repository as one batch and leave
-        GitHub reflecting the result: closed issues with a commit behind them,
-        partial ones with a comment that says what landed and what did not, and
-        new issues for everything found on the way.
+        Work everything that is open or red across the user's GitHub
+        repositories as one batch, and leave GitHub reflecting the result:
+        closed issues with a commit behind them, pull requests green and
+        answered, security alerts resolved by a real fix, default branches
+        passing CI, and new issues for everything found on the way.
 
-        Arguments given to the skill (`$ARGUMENTS`) narrow or skip the opening
-        questions: an `owner/repo` picks the repository, issue numbers skip the
-        whole-issue listing for those issues only, and "review" means stop after
-        the grouping.
+        Arguments given to the skill (`$ARGUMENTS`) narrow the sweep: an owner
+        or organisation name replaces the default owner, `owner/repo` entries
+        limit it to those repositories, a kind (`issues`, `prs`, `security`,
+        `ci`) limits it to that kind, and "review" means stop after the
+        grouping.
 
         ## Ground rules
 
-        - **Review before touching.** Every issue is read in full, body and
-          comments, before it is grouped. An issue that is already fixed, a
-          duplicate, or waiting on the reporter is not work; say so and leave it
-          open rather than closing it on a guess.
+        - **Review before touching.** Every item is read in full before it is
+          grouped: issue bodies and comments, PR diffs and review threads,
+          alert details, failed job logs. An item that is already fixed, a
+          duplicate, waiting on someone else, or a false positive is not work;
+          say so and leave it as it is rather than closing or dismissing it on a
+          guess.
+        - **One root cause, one item.** A Dependabot alert and the Dependabot PR
+          that fixes it, a red default branch and the red PRs that inherit the
+          same failure, an issue that describes a CI failure: each is one item
+          with several handles, fixed once and closed everywhere.
+        - **No reruns as fixes.** A failed run is fixed by changing what made it
+          fail. Rerun a job only when its log proves an outage outside the
+          repository (registry down, runner lost), and say so in the report.
+        - **Never merge without the user's word.** Merging a pull request,
+          dismissing a security alert and force-pushing are the user's
+          decisions, made once in the opening question. Without that answer,
+          leave the PR green and ready, and the alert open with a comment.
+        - **Secrets are the user's to rotate.** A secret-scanning alert is
+          reported with where it lives and what it grants; the rotation is the
+          user's. Removing it from history is a force-push and needs their word.
+        - **Other people's branches stay theirs.** A PR from a fork or another
+          author gets a review comment, not a push, unless the user says
+          otherwise.
         - **Overlap is about files, not issues.** Every file the selected work
-          will touch belongs to exactly one agent at a time. Issues that share a
+          will touch belongs to exactly one agent at a time. Items that share a
           file are the same group. An agent that discovers mid-work it needs a
           file another running agent owns stops and reports instead of editing
           it; the coordinator then either hands that file over once the other
-          agent is done, or defers the issue with a comment.
+          agent is done, or defers the item with a comment.
         - **Trust the LSP, not the build.** Correctness comes from the language
           server: use LSP rename/references instead of text search for anything
           that spans call sites, and read the diagnostics that arrive after each
           edit. No compiles, no test runs, no formatter loops while work is in
           flight; they are slow, they fight each other across parallel agents,
           and they tell you nothing the diagnostics have not already said.
-        - **One verification pass, at the end.** When every selected issue is
+        - **One verification pass, at the end.** When every selected item is
           committed, run the project's gates once, fix what they surface,
           commit the fixes, and only then push. A second pass means the first
           one was cut short, not that it was thorough.
@@ -145,104 +162,160 @@ _: {
           closes issues and pushes. Sub-agents edit files and report; a shared
           index is the one thing parallel agents cannot share safely.
 
-        ## 1. Scope the repository
+        ## 1. Inventory
 
         ```sh
         gh auth status
-        gh repo view --json nameWithOwner,defaultBranchRef --jq '.nameWithOwner'
-        gh issue list --state open --limit 200 \
-          --json number,title,labels,assignees,milestone,createdAt,updatedAt,comments,body
+        gh repo list <owner> --limit 500 --no-archived --source \
+          --json nameWithOwner,defaultBranchRef,isPrivate,pushedAt
         ```
 
-        If the working directory is not a repository, or the repository has more
-        than one plausible upstream, ask which one before going further. Note
-        the current branch and whether the working tree is dirty: a dirty tree
-        gets a question before any agent starts, because the run commits.
+        `<owner>` is the authenticated user (`gh api user --jq .login`) unless
+        the arguments name another. Forks and archived repositories are out of
+        scope; say how many were skipped.
 
-        ## 2. Review each issue
+        For every repository, fetch all four kinds. Run the repositories in
+        parallel, never one serial loop over forty of them:
 
-        For every open issue, `gh issue view <n> --comments`, then open the code
-        it refers to. Record:
+        ```sh
+        gh issue list -R <repo> --state open --limit 200 \
+          --json number,title,labels,author,createdAt,updatedAt
+        gh pr list -R <repo> --state open --limit 200 \
+          --json number,title,author,headRefName,isCrossRepository,isDraft,mergeable,reviewDecision,statusCheckRollup,updatedAt
+        gh api --paginate "repos/<repo>/dependabot/alerts?state=open&per_page=100"
+        gh api --paginate "repos/<repo>/code-scanning/alerts?state=open&per_page=100"
+        gh api --paginate "repos/<repo>/secret-scanning/alerts?state=open&per_page=100"
+        gh run list -R <repo> --branch <default branch> --limit 100 \
+          --json databaseId,workflowName,conclusion,headSha,createdAt,url
+        ```
 
-        - **verdict** — actionable, needs-info, stale, duplicate, already-fixed.
-          Only actionable ones become work; the rest are reported with one line
-          of reasoning (and a comment on the issue when the reason is useful to
-          the reporter).
-        - **kind** — bug, feature, chore, question.
-        - **area** — the files or module the fix lives in, from what you just
-          read, not from the issue title.
-        - **coupling** — other issues it depends on, blocks, or duplicates.
-        - **size** — small enough for one agent, or big enough to split.
+        A failed CI run counts only when it is the latest completed run of its
+        workflow on the default branch; an old red run followed by a green one
+        is history. A 403 or 404 from an alert endpoint means that scanner is
+        off or not permitted for the repository: record it per repository and
+        report it, never read it as "no alerts".
 
-        Read the tests around the affected code while reviewing: the fix has to
-        land with a test, and knowing the existing pattern changes the plan.
+        Present the inventory as one table, a row per repository that has
+        anything open, with counts per kind. Repositories with nothing open
+        are one line at the bottom.
 
-        ## 3. Group
+        ## 2. Local clones
 
-        Group by the code the work touches and by dependency order, never by
-        label or theme. Two issues that edit the same file are one group even if
-        they look unrelated, because the alternative is two agents racing on one
-        file. Issues where one must land before another are separate groups in a
-        stated order, not one big group.
+        Locate each repository with work under `~/git` by its `origin` remote,
+        not by directory name. Clone a missing one into `~/git/private/<name>`.
+        A dirty working tree or a checkout on a branch other than the default
+        gets a question before any agent starts there, because the run
+        commits.
 
-        Aim for groups small enough that an agent can finish one without
-        touching a file it does not own. A group of five issues across five
-        unrelated subsystems is five groups.
+        Work on a PR branch happens in a worktree at
+        `<clone>/.worktrees/<branch>` so it never collides with work on the
+        default branch of the same repository.
 
-        ## 4. Offer the choice
+        ## 3. Review each item
 
-        Present the groups as a short table — group, issue numbers and titles,
-        area, order, one-line why they belong together — then ask with the
-        question tool (`AskUserQuestion` in Claude Code) which to work on:
+        Record for every item a **verdict** (actionable, needs-info, stale,
+        duplicate, already-fixed, false-positive, blocked-on-user), the
+        **area** (the files the fix lives in, from what you read, not from the
+        title), its **coupling** to other items, and its **size**.
 
-        - every group,
-        - one named group,
-        - a specific subset (then ask which numbers),
-        - none, review only.
+        - **Issues** — `gh issue view <n> -R <repo> --comments`, then the code it
+          refers to.
+        - **Pull requests** — `gh pr view <n> -R <repo> --comments`, `gh pr diff`,
+          the failing checks' logs, and the unresolved review threads. What
+          needs doing is one or more of: fix failing checks, resolve
+          conflicts with the base branch, answer or address review comments,
+          finish the change. A dependency-bump PR is judged by its changelog
+          and its checks: if the bump breaks the code, the fix is adapting the
+          code on that branch, not closing the bump.
+        - **Dependabot alerts** — the vulnerable package, the affected range, the
+          fixed version, and whether an open Dependabot PR already carries the
+          bump. If the package is only reachable through a dependency that has
+          not released a fix, that is blocked, with the chain named.
+        - **Code-scanning alerts** — the rule, the flagged location, and whether
+          the finding is real in context. A real one is fixed in the code; a
+          false positive is reported with the reason, and dismissed only with
+          the user's word.
+        - **Secret-scanning alerts** — the secret type, the file and commit, and
+          whether it is still present at HEAD. Always blocked-on-user for
+          rotation; the code change (moving it to configuration) is actionable.
+        - **Failed CI runs** — `gh run view <id> -R <repo> --log-failed`. Find the
+          failing step and why it fails: code, test, toolchain drift, pinned
+          action, expired token, external outage. Expired credentials and
+          repository settings are blocked-on-user.
+
+        Read the tests around the affected code while reviewing: a fix lands
+        with a test where the project has them.
+
+        ## 4. Group
+
+        Group within a repository, by the files the work touches and by
+        dependency order, never across repositories. Work on a PR branch is
+        always its own group, separate from default-branch work, because it
+        lives in another worktree and lands by another push. A repository whose
+        default branch is red has that fix ordered first: every other group in
+        it verifies against that branch.
+
+        ## 5. Offer the choice
+
+        Present the groups as one table — repository, group, items (kind,
+        number, title), area, order, one-line why — and list the
+        non-actionable items under it with their verdicts. Then ask with the
+        question tool (`AskUserQuestion` in Claude Code), in one round:
+
+        - **what** — everything, selected repositories, selected kinds, a
+          specific subset (then ask which), or review only;
+        - **merging** — merge PRs that end green and approved or that are
+          dependency bumps, or leave every PR for the user to merge;
+        - **dismissals and history** — whether false-positive alerts may be
+          dismissed with the stated reason, and whether leaked secrets may be
+          purged from history with a force-push once rotated.
 
         Wait for the answer. Do not start work in the same breath as the
-        question, and do not pick a default when the answer is unclear; a second
-        question is cheaper than a batch of unwanted commits.
+        question, and do not pick a default when the answer is unclear.
 
-        ## 5. Dispatch
+        ## 6. Dispatch
 
         Partition the selected groups into agents of disjoint file sets, at most
-        five running at once. Give each agent, in the prompt:
+        five running at once across all repositories, red default branches
+        first. Give each agent, in the prompt:
 
-        - the issue numbers, titles and full bodies it owns, plus the relevant
-          comments,
+        - the repository, its local path or worktree path, and the items it
+          owns with their full text: issue bodies and comments, PR review
+          threads, alert details, the failing log excerpts,
         - the files it owns, and the explicit instruction not to edit any file
           outside them,
         - the repo conventions that apply (AGENTS.md, CLAUDE.md, neighbouring
           code, test patterns next to the touched code),
         - the rule that verification is the coordinator's job at the end: make
-          the change, let the LSP diagnostics carry it, add the test, and report,
+          the change, let the LSP diagnostics carry it, add the test, and
+          report. The one exception is a CI failure: the agent may run the
+          single failing command, scoped to its target, once to confirm the
+          diagnosis and once to confirm the fix,
         - the instruction to return: files changed, what the diagnostics said,
-          what is provably fixed, what part of which issue is not fixed, and any
-          new problem found,
+          what is provably fixed, what part of which item is not, any reply
+          a review comment should get, and any new problem found,
         - the instruction not to run git, not to commit, not to touch gh.
 
-        Each issue's fix lands as its own logical change; an agent that cannot
-        separate two issues into two changes reports that rather than bundling
-        them.
+        ## 7. Commit and close, item by item
 
-        ## 6. Commit and close, issue by issue
+        Commit each item as its own logical change, the rationale in the
+        message.
 
-        After an agent reports, review the diff, then commit per issue with the
+        **Issues.** After an agent reports, review the diff, then commit per issue with the
         rationale in the message and a `Closes #<n>` or `Refs #<n>` trailer in
         the body.
 
         - Fully solved, in one command:
 
           ```sh
-          gh issue close <n> --reason completed \
+          gh issue close <n> --repo <owner/repo> --reason completed \
             --comment "Fixed in <short sha>: <one line on what changed>."
           ```
 
         - Partially solved, a comment and no close:
 
           ```sh
-          gh issue comment <n> --body "<what landed in <short sha>, what is still missing, and why it did not land here>"
+          gh issue comment <n> --repo <owner/repo> --body "<what landed in <short sha>, what is still missing, and why it did not land here>"
           ```
 
           Name the missing part concretely, not as "the rest".
@@ -251,38 +324,101 @@ _: {
         tracker should never show a solved issue as open because a later step
         failed.
 
-        ## 7. Verify once, then push
+        **Pull requests.** Commit on the PR branch in its worktree. Reply to
+        each review thread that was addressed, naming the commit, and resolve
+        it; reply without resolving where the comment was answered rather than
+        acted on. Rebase or merge the base branch in only as the repository's
+        own history does it.
 
-        With every selected issue committed, run the gates the project declares
-        — formatter, linter, typecheck, and the tests for the packages touched.
-        Never the full suite when targets exist; scope it to what changed. Fix
-        what the gates surface in follow-up commits, and keep the issue states
-        honest if a fix turns out not to hold. Then push once, at the end, and
-        report the branch.
+        **Security alerts.** Dependabot and code-scanning alerts close
+        themselves when the fix reaches the default branch; reference the
+        alert URL in the commit body. Dismiss only with the user's word, with
+        the reason:
 
-        ## 8. File what you found
+        ```sh
+        gh api -X PATCH repos/<repo>/code-scanning/alerts/<n> \
+          -f state=dismissed -f dismissed_reason="false positive" \
+          -f dismissed_comment="<why, concretely>"
+        ```
+
+        **CI failures.** Reference the failed run URL in the commit body.
+
+        ## 8. Verify once per repository, push, watch
+
+        With every selected item in a repository committed, run the gates that
+        repository declares — formatter, linter, typecheck, and the tests for
+        the packages touched, scoped to what changed — once. Fix what they
+        surface in follow-up commits, then push each branch once.
+
+        A push is not the end. Watch the runs it starts
+        (`gh run watch <id> -R <repo> --exit-status`, in the background, all
+        repositories at once) and treat a red result as unfinished work on the
+        same item. Merge only what the user allowed, only once its checks are
+        green:
+
+        ```sh
+        gh pr merge <n> -R <repo> --<the repository's merge method> --delete-branch
+        ```
+
+        Remove each worktree once its branch is pushed and its run is green.
+
+        ## 9. File what you found
 
         Every bug, gap or contradiction noticed during the run becomes a new
-        issue, with the context that makes it actionable: what was being done,
-        what was observed, where, and why it matters. File it immediately so it
-        is not lost to a later summarisation; do not let it widen the current
-        batch.
+        issue in the repository it lives in, with the context that makes it
+        actionable: what was being done, what was observed, where, and why it
+        matters. File it immediately so it is not lost to a later
+        summarisation; do not let it widen the current batch.
 
         Solve a new issue in the same batch only when it blocks the selected
         work — say so in the issue, and reference it from the commit that fixes
         it. Everything else waits for a later run.
 
-        ## 9. Report
+        ## 10. Report
 
-        Finish with four lists, no prose padding:
+        Per repository, then a total:
 
-        - closed — number, title, commit
-        - partially solved — number, what landed, what remains
+        - closed — kind, number, title, commit
+        - PRs — number, what was done, current state (green, merged, waiting
+          on review)
+        - partially solved — item, what landed, what remains
+        - blocked on the user — item, the exact action needed (rotate this
+          secret, renew that token, change this setting)
         - filed — number, one line
-        - verification — the gates run and their result, and the push
+        - verification — the gates run, the pushes, and the CI result of each
+        - not scanned — repositories where a scanner was off or not permitted
 
         Anything left open because it was not selected, or because the run ran
         out of clean ways to divide it, goes in the report too.
+      '';
+
+      # Both engines read ~/.claude/skills: Claude Code at that path directly,
+      # Harness because its global skill dirs are $XDG_CONFIG_HOME/harness,
+      # $XDG_CONFIG_HOME/agents, ~/.agents and ~/.claude. One file, no copy to
+      # keep in sync.
+      issuesSkill = ''
+        ---
+        name: issues
+        description: Review and burn down everything open in the current GitHub repository in one batch — issues, pull requests, security alerts and failed CI runs. It is the `all-issues` sweep scoped to one repository; reviews each item, groups them, asks the user what to work on, fixes the chosen groups with parallel sub-agents, closes what was fixed and files what was found. Use this whenever the user mentions GitHub issues, PRs, alerts or red CI of the current repository in any working sense — "what issues do we have", "triage", "burn down the backlog", "fix these issues", "work through the issues" — or invokes /issues, even when they name no specific issue.
+        ---
+
+        # Issues
+
+        Read `~/.claude/skills/all-issues/SKILL.md` and follow it with the sweep
+        fixed to the current repository. Everything there applies unchanged
+        except:
+
+        - **Scope.** The repository is the one in the working directory
+          (`gh repo view --json nameWithOwner,defaultBranchRef`). If the working
+          directory is not a repository, or it has more than one plausible
+          upstream, ask which one before going further. Skip the repository
+          listing in step 1 and the clone lookup in step 2; the working
+          directory is the clone.
+        - **Arguments** (`$ARGUMENTS`). An `owner/repo` picks the repository,
+          item numbers limit the run to those items, a kind (`issues`, `prs`,
+          `security`, `ci`) limits it to that kind, and "review" means stop
+          after the grouping.
+        - **Report.** One repository, so no per-repository breakdown.
       '';
       agentSkillEnabled = config.features.claudeCode || config.features.harness;
     in
@@ -293,6 +429,7 @@ _: {
       (lib.mkIf config.features.harness { xdg.configFile."AGENTS.md".text = rules; })
       (lib.mkIf agentSkillEnabled {
         home.file.".claude/skills/issues/SKILL.md".text = issuesSkill;
+        home.file.".claude/skills/all-issues/SKILL.md".text = allIssuesSkill;
       })
     ];
 }
