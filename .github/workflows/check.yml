@@ -14,13 +14,13 @@ jobs:
     name: lint + eval
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # The default PR checkout is a detached merge commit with no branch
           # to push back to; autofix needs the real branch.
           ref: ${{ github.head_ref || github.ref_name }}
 
-      - uses: DeterminateSystems/nix-installer-action@v22
+      - uses: DeterminateSystems/nix-installer-action@v23
 
       - uses: stubbedev/xilo@v2
         with:
