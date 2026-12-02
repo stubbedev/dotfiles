@@ -70,6 +70,7 @@ _: {
           window-decoration = "server";
           resize-overlay = "never";
           app-notifications = false;
+          desktop-notifications = false;
           confirm-close-surface = false;
           quit-after-last-window-closed = false;
 

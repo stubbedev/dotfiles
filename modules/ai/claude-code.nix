@@ -18,6 +18,21 @@ _: {
         };
         ".lsp.json" = pkgs.stubbe.gen.json "lsp.json" config.stubbe.lsp.clients.claude;
       };
+
+      desktopNotify = pkgs.stubbe.bashApp {
+        name = "claude-desktop-notify";
+        runtimeInputs = with pkgs; [
+          jq
+          libnotify
+        ];
+        text = ''
+          {
+            IFS= read -r -d "" cwd
+            IFS= read -r -d "" message
+          } < <(jq --join-output '.cwd, "\u0000", .message, "\u0000"')
+          notify-send --app-name="Claude Code" "''${cwd##*/}" "$message"
+        '';
+      };
     in
     lib.mkIf config.features.claudeCode {
       home.packages = [
@@ -98,6 +113,18 @@ _: {
             agentPushNotifEnabled = true;
             permissions.defaultMode = "bypassPermissions";
             skipDangerousModePermissionPrompt = true;
+          }
+          // lib.optionalAttrs config.features.desktop {
+            hooks.Notification = [
+              {
+                hooks = [
+                  {
+                    type = "command";
+                    command = lib.getExe desktopNotify;
+                  }
+                ];
+              }
+            ];
           }
           // lib.optionalAttrs (!onAndroid) {
             statusLine = {
