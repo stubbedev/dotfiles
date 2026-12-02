@@ -93,7 +93,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v0.4.2";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     impermanence = {
@@ -112,7 +112,7 @@
     # flake.lock like every other input; the overlay consumes the tree
     # directly. Bump by hand: update the tag here, run `nix flake lock`.
     yayamlls = {
-      url = "https://github.com/home-operations/yayamlls/releases/download/0.3.2/yayamlls_0.3.2_linux_amd64.tar.gz";
+      url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_linux_amd64.tar.gz";
       type = "tarball";
       flake = false;
     };
