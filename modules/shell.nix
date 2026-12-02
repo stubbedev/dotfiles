@@ -48,6 +48,7 @@
         gcs = "treeman git stash clear — drop the entire stash stack";
         gw = "treeman git wipe — stash + drop local changes (--all clears stack)";
         ggo = "treeman git pull --pick — pull a selected origin branch";
+        ggb = "treeman git pull --base — pull the origin branch the current branch was forked off";
         gl = "treeman git log — interactive log (cherry-pick/revert/copy)";
         gsp = "treeman git stash pop — pick a stash to pop";
         gwt = "treeman worktree switch — switch/create a branch worktree (cd; `-` toggles previous)";
@@ -104,6 +105,7 @@
             alias gcs='treeman git stash clear'
             alias gw='treeman git wipe'
             alias ggo='treeman git pull --pick'
+            alias ggb='treeman git pull --base'
             alias gl='treeman git log'
 
             gd()  { treeman git diff --pick "$@"; }
@@ -280,7 +282,7 @@
               gg|gf|gw)
                 _arguments '1:flag:((--all\:"include\ all\ remotes/stash"))'
                 ;;
-              gwte|gwtc)
+              gwte|gwtc|ggb)
                 return 0
                 ;;
               *)
