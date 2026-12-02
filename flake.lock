@@ -749,11 +749,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1795911899,
-        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -929,11 +929,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796154911,
-        "narHash": "sha256-xyUPMa1ZxumZcEg2lSJRNpRrJlNsGLKEogh0L8ihZB0=",
+        "lastModified": 1796172823,
+        "narHash": "sha256-zPLutcwy0NvOIUQJ+GnrYAkQCtRa6VzPvz8bGa0W/g0=",
         "owner": "PHPantom-dev",
         "repo": "phpantom_lsp",
-        "rev": "6ebd136e24738edb8fc88f955cf39c1e5016b312",
+        "rev": "284c2c0aada41d28124d527996ae8c390c53a06a",
         "type": "github"
       },
       "original": {
