@@ -437,11 +437,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796163963,
-        "narHash": "sha256-qMloAGc1D0xhxVNODTo6cc5O0//z7MAw5ofkOKA7Ak4=",
+        "lastModified": 1796230164,
+        "narHash": "sha256-H4bI1IKk6CuhNBVvbizmj/LxnDqpQzsbuZDK2k20C/A=",
         "owner": "stubbedev",
         "repo": "harness",
-        "rev": "0fd0a29e12ec2cde45cfe4dd5203d184340dd93f",
+        "rev": "8cf3ad3c904eb395e431603f8cbb6c2cf8c989a5",
         "type": "github"
       },
       "original": {
@@ -457,11 +457,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796219410,
-        "narHash": "sha256-LN8Kfj4pE3GEi+7C2T863/t/F+x/0eT5kwIbkTTwcHo=",
+        "lastModified": 1796227281,
+        "narHash": "sha256-l5CoMxw+zfj5FiLOXo+c1LdK2+1daO8CZo9dr8cc5ZE=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "f50c9da029f0f2329fafc4425ee50d6c91d3165a",
+        "rev": "59203fe21486d6b9db18b5b1dcf6a3e6d5dac8b3",
         "type": "github"
       },
       "original": {
@@ -929,11 +929,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796225921,
-        "narHash": "sha256-+YBbuPlITQtGR3cJyw6vvXw4HWgsw0QldXKxxu9Dws4=",
+        "lastModified": 1796229539,
+        "narHash": "sha256-HXyf9LW+sF0I0bjLORDfAOVvL+C/i/5kNOPtJZVXL6s=",
         "owner": "PHPantom-dev",
         "repo": "phpantom_lsp",
-        "rev": "7d64c2753770b53728ef3b6274b3e6a5133de0e6",
+        "rev": "c839ffc12801e58242add7020b67b49974f9e763",
         "type": "github"
       },
       "original": {
