@@ -437,11 +437,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796230164,
-        "narHash": "sha256-H4bI1IKk6CuhNBVvbizmj/LxnDqpQzsbuZDK2k20C/A=",
+        "lastModified": 1796246508,
+        "narHash": "sha256-lc+GKQIdQlBCxUt2AeUO6LF7PyoiBZJCbBJCu6S5Ats=",
         "owner": "stubbedev",
         "repo": "harness",
-        "rev": "8cf3ad3c904eb395e431603f8cbb6c2cf8c989a5",
+        "rev": "1b348fee3d3a04ffff0b40d90f14eac005cbd2c6",
         "type": "github"
       },
       "original": {
@@ -586,11 +586,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796238763,
-        "narHash": "sha256-FRjx9CWRj9E53MnU0gtX9GMnsVk1p4kmGMdYDSzM61Y=",
+        "lastModified": 1796269638,
+        "narHash": "sha256-7e6aK+PMSOaNlFYXmxhkv4l2yiJBJ1uzZUeDZK/21nA=",
         "owner": "stubbedev",
         "repo": "lys",
-        "rev": "34f12430c2fe10214cbb15ed922527e6a0575177",
+        "rev": "4c24fff13baa363b50307be43533475c1dbc5b38",
         "type": "github"
       },
       "original": {
