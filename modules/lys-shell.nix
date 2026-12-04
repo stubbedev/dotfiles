@@ -128,7 +128,7 @@ in
               # NixOS, so a dedicated /etc/pam.d/lys-shell is provisioned instead.
               login.lock.pam-service = "lys-shell";
 
-              idle.enable = false;
+              idle.suspend-action = config.host.sleepVerb;
 
               bar = {
                 inset-edge = "0px";

@@ -120,6 +120,8 @@
 
         tearing = true;
 
+        lid_action = config.host.sleepVerb;
+
         outputs = map (rule: outputDefaults // rule) [
           {
             match = "eDP-1";
@@ -270,40 +272,6 @@
 
         wayland.systemd.target = "lys-wm-session.target";
 
-        services.hypridle = {
-          enable = true;
-          settings = {
-            general = {
-              lock_cmd = "lys-lock";
-              # Lock before logind suspends (hypridle holds a sleep
-              # delay-inhibitor), so wake lands on the lock screen instead of
-              # flashing the session.
-              before_sleep_cmd = "loginctl lock-session";
-              # s2idle resume can leave DPMS off; force displays back on.
-              after_sleep_cmd = "lys-wmctl dispatch dpms on";
-            };
-            listener = [
-              {
-                timeout = 300;
-                on-timeout = "loginctl lock-session";
-              }
-              # Screens off shortly after the lock lands — a locked but lit panel
-              # is pure battery drain. on-resume covers wiggle-the-mouse wakeups.
-              {
-                timeout = 330;
-                on-timeout = "lys-wmctl dispatch dpms off";
-                on-resume = "lys-wmctl dispatch dpms on";
-              }
-              # macOS-style idle sleep, battery only. On AC (docked included) the
-              # machine stays up so SSH and long builds survive.
-              {
-                timeout = 900;
-                on-timeout = "sh -c 'grep -qx 1 /sys/class/power_supply/AC/online || systemctl ${config.host.sleepVerb}'";
-              }
-            ];
-          };
-        };
-
         systemd.user.services = {
           wireplumber-hotplug = {
             Unit = {
@@ -320,14 +288,6 @@
             };
           };
 
-          hypridle = {
-            Unit.Description = lib.mkForce "Hypridle idle daemon (lock, dpms, idle sleep)";
-            Service = {
-              Environment = [ "PATH=${config.stubbe.paths.nixBin}:${config.stubbe.paths.hostPath}" ];
-              Restart = lib.mkForce "on-failure";
-              RestartSec = lib.mkForce "2s";
-            };
-          };
         };
 
         stubbe.setup = {
