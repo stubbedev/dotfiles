@@ -100,13 +100,6 @@ in
 
         stubbe.zshCompletions._lys-shell = "${lib.getExe config.programs.lys-shell.package} completions zsh";
 
-        xdg.configFile."autostart/nm-applet.desktop".text = ''
-          [Desktop Entry]
-          Type=Application
-          Name=NetworkManager Applet
-          Hidden=true
-        '';
-
         xdg.configFile."lys-shell/config.yaml".force = true;
 
         programs.lys-shell = {
