@@ -323,7 +323,7 @@
           hypridle = {
             Unit.Description = lib.mkForce "Hypridle idle daemon (lock, dpms, idle sleep)";
             Service = {
-              Environment = [ "PATH=${config.stubbe.paths.nixBin}:/usr/bin:/bin" ];
+              Environment = [ "PATH=${config.stubbe.paths.nixBin}:${config.stubbe.paths.hostPath}" ];
               Restart = lib.mkForce "on-failure";
               RestartSec = lib.mkForce "2s";
             };
