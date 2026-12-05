@@ -520,17 +520,20 @@ _: {
         enable = true;
         secureSocket = false;
         sensibleOnTop = true;
+        prefix = "M-Space";
+        terminal = "tmux-256color";
+        baseIndex = 1;
+        escapeTime = 50;
+        historyLimit = 1000000;
+        focusEvents = true;
+        keyMode = "vi";
         plugins = [ pkgs.tmuxPlugins.yank ];
         extraConfig = ''
-          set -g prefix M-Space
-          bind M-Space send-prefix
-
           set -g @stubbe_commands "$HOME/.config/tmux/scripts/commands.sh"
 
           bind -N "Reload config" -n M-r run-shell -b "#{@stubbe_commands} reload"
           bind -N "Reload config" -n M-R run-shell -b "#{@stubbe_commands} reload"
 
-          set -g  default-terminal    "tmux-256color"
           set -ga terminal-overrides  '*:Ss=\E[%p1%d q:Se=\E[ q'
           set -as terminal-features   ",*:RGB:hyperlinks"
           set -as terminal-overrides  ",xterm-ghostty:Eneks@:Dseks@"
@@ -601,7 +604,6 @@ _: {
 
           set -g status-position top
           set -g status-style bg=default,fg=default
-          set -g status-justify left
           set -g status-left "#[bg=default,bold]#{?client_prefix,#[fg=${p.mauve}] 󰏘 ,#{?pane_marked_set,#[fg=${p.mauve}] 󰗝 ,#[fg=${p.text}]  }}"
           set -g status-right-length 100
           set -g status-right "#{?#{==:#{@stubbe_ssh},1},#{s|\\(([^)]+)\\)|(#[fg=${p.yellow}]\\1#[fg=default])|r:session_name},#S}"
@@ -618,18 +620,9 @@ _: {
           set -g copy-mode-mark-style          bg=${p.base},fg=${p.lavender}
           set -g copy-mode-current-match-style bg=${p.red},fg=${p.base}
 
-          set -g  base-index        1
-          setw -g pane-base-index   1
           set -g  renumber-windows  on
-          set -g  focus-events      on
           set -g  extended-keys     on
-          set -g  detach-on-destroy on
           set -g  update-environment "SSH_AUTH_SOCK SSH_CONNECTION SSH_CLIENT SSH_TTY DISPLAY"
-          set -sg escape-time       50
-          set -g  history-limit     1000000
-          set -g  mouse             off
-          setw -g mode-keys         vi
-          set -g  visual-activity   off
           set -g  monitor-activity  on
         '';
       };

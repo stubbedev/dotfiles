@@ -11,14 +11,10 @@
         # re-audits store fpath dirs on every rebuild. The HM half already runs
         # `compinit -C` against a prebuilt dump.
         enableGlobalCompInit = false;
-        enableBashCompletion = false;
       };
 
       users.users.${config.host.primaryUser}.shell = pkgs.zsh;
-      environment.shells = [
-        pkgs.zsh
-        "/etc/profiles/per-user/${config.host.primaryUser}/bin/zsh"
-      ];
+      environment.shells = [ "/etc/profiles/per-user/${config.host.primaryUser}/bin/zsh" ];
     };
 
   flake.modules.homeManager.shell =
@@ -216,9 +212,7 @@
             ''}
 
             zstyle ':completion:*' completer _expand _expand_alias ${lib.optionalString config.features.treeman "_git_shorthand_descriptions "}_complete _ignored
-            zstyle ':completion:*' fzf-tab true
             zstyle ':completion:*' complete-options true
-            zstyle ':completion:*' complete-aliases true
             zstyle ':completion:*' regular true
             zstyle ':completion:*' sort false
             zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
@@ -232,9 +226,6 @@
             zstyle ':fzf-tab:*' switch-group '<' '>'
             zstyle ':fzf-tab:*' fuzzy-search true
 
-            HYPHEN_INSENSITIVE=false
-            DISABLE_AUTO_TITLE=true
-            VIM_MODE_NO_DEFAULT_BINDINGS=true
             KEYTIMEOUT=1
             ${lib.optionalString config.features.development "ARTISAN_OPEN_ON_MAKE_EDITOR=nvim"}
             ZSH_AUTOSUGGEST_MANUAL_REBIND=1
@@ -810,25 +801,16 @@
           ''
         }/init.zsh";
 
-      # Frees Tab for fzf-tab and Ctrl-R for atuin. The `zle -N` widget lines
-      # have to stay or the `if` blocks fzf wraps the bindings in are left empty.
-      fzfInit = mkInit "fzf" ''
-        ${lib.getExe pkgs.fzf} --zsh \
-          | grep -Fv "bindkey '^I'" \
-          | grep -v 'bindkey.*fzf-cd-widget' \
-          | grep -v 'bindkey.*fzf-history-widget' > $out/init.zsh
-      '';
-
       atuinInit = mkInit "atuin" ''
         HOME=$TMPDIR ${lib.getExe config.programs.atuin.package} init zsh \
           ${lib.escapeShellArgs config.programs.atuin.flags} > $out/init.zsh
       '';
 
-      historyFile = "${config.home.homeDirectory}/.zsh_history";
+      historyFile = config.programs.zsh.history.path;
       atuinDatabase = "${config.xdg.dataHome}/atuin/history.db";
 
       starshipInit = mkInit "starship" ''
-        HOME=$TMPDIR ${lib.getExe pkgs.starship} init zsh --print-full-init > $out/init.zsh
+        HOME=$TMPDIR ${lib.getExe config.programs.starship.package} init zsh --print-full-init > $out/init.zsh
       '';
 
       zoxideInit = mkInit "zoxide" ''
@@ -880,48 +862,28 @@
         home.packages = with pkgs; [
           zsh-completions
           zsh-patina
-          starship
         ];
 
-        # Terminals and tmux spawn $SHELL. Pointing it at the nix zsh skips the
-        # distro-zsh hop through the .zshenv exec below; logins via passwd (TTY,
-        # ssh) still take that hop.
+        # Terminals and tmux spawn $SHELL.
         home.sessionVariables.SHELL = zshBin;
 
         programs.zsh = {
           enable = true;
-          enableCompletion = true;
           completionInit = ''
             autoload -Uz compinit
             compinit -C -d ${zcompdump}/zcompdump
           '';
-          # Sourced from .zshenv, before Ubuntu's /etc/zsh/zshrc can run its own
-          # compinit against the system fpath. The no_aliases line is the alias
-          # guard for AI agents: their tool shells are non-interactive zsh that
-          # source a snapshot re-defining every alias (rm -i, cp -i, ls=eza, the
-          # treeman git wrappers), which then hijack the commands they run. zshenv
-          # is read before the -c command, and the option survives the snapshot,
-          # so the definitions stay but never expand. Interactive shells - a real
-          # terminal, or a pty the human is driving - keep their aliases.
-          #
-          # The exec swaps an interactive distro zsh for the nix one: fzf-tab's
-          # compiled module links nix glibc and fails to load into a host-glibc
-          # zsh. Done here, not via chsh, so a broken profile leaves you in the
-          # distro zsh instead of locked out. argv0 carries login-ness across.
-          # No-op on NixOS, where the running zsh is already a store path.
+          # The alias guard for AI agents: their tool shells are non-interactive
+          # zsh that source a snapshot re-defining every alias (rm -i, cp -i,
+          # ls=eza, the treeman git wrappers), which then hijack the commands they
+          # run. zshenv is read before the -c command, and the option survives the
+          # snapshot, so the definitions stay but never expand. Interactive shells
+          # keep their aliases.
           envExtra = ''
-            [[ -o interactive && -z $ZSH_EXECUTION_STRING && -x ${zshBin} \
-              && ''${''${:-/proc/$$/exe}:A} != /nix/store/* ]] &&
-              exec -a "$ZSH_ARGZERO" ${zshBin} -i
-            skip_global_compinit=1
             [[ -o interactive ]] || setopt no_aliases
           '';
           history = {
-            path = historyFile;
-            size = 10000;
-            save = 10000;
             extended = true;
-            share = true;
             append = true;
             ignoreAllDups = true;
           };
@@ -936,7 +898,6 @@
               source ${zshConfig}/aliases
               ${sourcePlugins}
               source ${zshConfig}/settings
-              source ${fzfInit}
               source ${atuinInit}
               source ${starshipInit}
               source ${zoxideInit}
@@ -956,8 +917,6 @@
             "--disable-ai"
           ];
           settings = {
-            db_path = atuinDatabase;
-            update_check = false;
             auto_sync = false;
             style = "compact";
             inline_height = 20;

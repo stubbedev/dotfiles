@@ -40,13 +40,7 @@ _: {
       };
 
       lazygitSettings = {
-        os = {
-          edit = "nvim {{filename}}";
-          editAtLine = "nvim +{{line}} {{filename}}";
-          editAtLineAndWait = "nvim +{{line}} {{filename}}";
-          editInTerminal = true;
-        };
-        disableStartupPopups = false;
+        os.editPreset = "nvim";
         promptToReturnFromSubprocess = false;
         keybinding.files.commitChanges = "";
         customCommands = [
@@ -169,7 +163,7 @@ _: {
           remotebranchsortorder = "alphabetical";
           gitlogorder = "topo-order";
           gitlogshowgraph = "always";
-          lastversion = pkgs.lazygit.version;
+          lastversion = config.programs.lazygit.package.version;
         };
       };
     };

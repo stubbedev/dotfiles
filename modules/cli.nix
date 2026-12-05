@@ -16,7 +16,6 @@ _: {
           sd
           eza
           bat
-          fzf
           ripgrep
           zoxide
 

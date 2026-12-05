@@ -57,52 +57,54 @@
         # errors, so raise it when debugging video acceleration.
         LIBVA_MESSAGING_LEVEL = lib.mkIf config.features.desktop "0";
 
-        # A shell-word string, not a config file: `#` is an argument fzf rejects,
-        # not a comment.
-        # Binding tab here costs it the default multi-select toggle, which moves
-        # to ctrl-space. Shell completion is unaffected: fzf-tab blanks
-        # FZF_DEFAULT_OPTS for its own invocation.
-        FZF_DEFAULT_OPTS = ''
-          --color=${
-            lib.concatStringsSep "," (
-              lib.mapAttrsToList (role: colour: "${role}:${colour}") {
-                bg = "-1";
-                "bg+" = "-1";
-                fg = c.text;
-                "fg+" = c.text;
-                hl = c.red;
-                "hl+" = c.red;
-                header = c.red;
-                info = c.mauve;
-                marker = c.lavender;
-                pointer = c.rosewater;
-                prompt = c.mauve;
-                spinner = c.rosewater;
-                "selected-bg" = "-1";
-                "selected-fg" = c.lavender;
-                "current-fg" = c.mauve;
-              }
-            )
-          }
-          --multi
-          --bind 'tab:execute-silent(printf %s {} | cut -f1 | clip)+abort'
-          --bind 'ctrl-space:toggle'
-        '';
-        FZF_CTRL_T_OPTS = ''
-          --walker-skip .git,node_modules,target
-          --preview '[[ -f {} ]] && bat -n --color=always {} || ls -lhA --color=always {}'
-          --bind 'ctrl-/:change-preview-window(down|hidden|)'
-        '';
-        FZF_ALT_C_COMMAND = "";
-
         STARSHIP_LOG = "error";
-        GTK_THEME_VARIANT = lib.mkIf config.features.theming "dark";
       };
 
-      xdg.configFile."starship.toml".source = pkgs.stubbe.gen.toml "starship.toml" {
-        command_timeout = 100;
-        nix_shell.symbol = " ";
-        git_status.use_git_executable = true;
+      programs.starship = {
+        enable = true;
+        enableZshIntegration = false;
+        settings = {
+          command_timeout = 100;
+          nix_shell.symbol = " ";
+          git_status.use_git_executable = true;
+        };
+      };
+
+      # Binding tab costs fzf its default multi-select toggle, which moves to
+      # ctrl-space. Shell completion is unaffected: fzf-tab blanks
+      # FZF_DEFAULT_OPTS for its own invocation. Ctrl-R and Alt-C stay unbound
+      # for atuin and the launchers.
+      programs.fzf = {
+        enable = true;
+        colors = {
+          bg = "-1";
+          "bg+" = "-1";
+          fg = c.text;
+          "fg+" = c.text;
+          hl = c.red;
+          "hl+" = c.red;
+          header = c.red;
+          info = c.mauve;
+          marker = c.lavender;
+          pointer = c.rosewater;
+          prompt = c.mauve;
+          spinner = c.rosewater;
+          "selected-bg" = "-1";
+          "selected-fg" = c.lavender;
+          "current-fg" = c.mauve;
+        };
+        defaultOptions = [
+          "--multi"
+          "--bind 'tab:execute-silent(printf %s {} | cut -f1 | clip)+abort'"
+          "--bind 'ctrl-space:toggle'"
+        ];
+        fileWidget.options = [
+          "--walker-skip .git,node_modules,target"
+          "--preview '[[ -f {} ]] && bat -n --color=always {} || ls -lhA --color=always {}'"
+          "--bind 'ctrl-/:change-preview-window(down|hidden|)'"
+        ];
+        historyWidget.command = "";
+        changeDirWidget.command = "";
       };
     };
 }
