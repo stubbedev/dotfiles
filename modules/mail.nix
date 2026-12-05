@@ -20,7 +20,8 @@
       ];
       secretName = account: "mail-${account}";
       passwordFile = account: config.sops.secrets.${secretName account}.path;
-      passwordCommand = account: "cat ${passwordFile account}";
+      cat = lib.getExe' pkgs.coreutils "cat";
+      passwordCommand = account: "${cat} ${passwordFile account}";
 
       inInbox = lib.concatMapStringsSep " or " (account: "folder:${account}/INBOX") accountNames;
 
@@ -158,7 +159,7 @@
                 "tls";
             user = account.userName;
             password_cmd = [
-              "cat"
+              cat
               (passwordFile name)
             ];
           }
