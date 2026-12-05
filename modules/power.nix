@@ -80,7 +80,7 @@ in
       home.packages = [
         (pkgs.stubbe.bashApp {
           name = "battery-full";
-          text = "exec ${lib.getExe pkgs.lys-power} full";
+          text = "exec ${lib.getExe inputs.lys.packages.${pkgs.stdenv.hostPlatform.system}.lys-power} full";
         })
       ];
     };

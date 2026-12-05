@@ -3,7 +3,6 @@
   flake.modules.nixos.security =
     {
       config,
-      lib,
       pkgs,
       ...
     }:
@@ -20,10 +19,7 @@
         '';
       };
 
-      services.lys-secrets = lib.mkIf config.stubbe.userFeatures.desktop {
-        enable = true;
-        package = pkgs.lys-secrets;
-      };
+      services.lys-secrets.enable = config.stubbe.userFeatures.desktop;
 
       programs.gnupg.agent = {
         enable = true;

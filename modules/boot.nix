@@ -4,7 +4,6 @@
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     {
@@ -23,10 +22,7 @@
           efi.canTouchEfiVariables = true;
         };
 
-        lys-splash = {
-          enable = true;
-          package = pkgs.lys-splash;
-        };
+        lys-splash.enable = true;
 
         kernelParams = [
           "quiet"

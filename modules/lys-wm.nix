@@ -4,22 +4,17 @@
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     {
       imports = [ inputs.lys.nixosModules.lys-wm ];
 
       config = lib.mkIf config.stubbe.userFeatures.lysWm {
-        programs.lys-wm = {
-          enable = true;
-          package = pkgs.lys-wm;
-        };
+        programs.lys-wm.enable = true;
 
         programs.lys-login.greeter = {
           enable = true;
           displayManager = "lys-login";
-          compositorPackage = config.programs.lys-wm.package;
         };
       };
     };
@@ -98,7 +93,6 @@
 
       settings = {
         env = {
-          XDG_SESSION_DESKTOP = "lys-wm";
           GDK_BACKEND = "wayland";
           GTK_USE_PORTAL = "0";
           COLOR_SCHEME = "prefer-dark";
@@ -118,8 +112,6 @@
         borders.active = "mauve";
 
         tearing = true;
-
-        lid_action = config.host.sleepVerb;
 
         outputs = map (rule: outputDefaults // rule) [
           {
@@ -246,12 +238,10 @@
       config = lib.mkIf config.features.lysWm {
         programs.lys-wm = {
           enable = true;
-          package = pkgs.lys-wm;
+          inherit settings;
         };
 
         home.packages = [ pkgs.wl-clipboard ];
-
-        xdg.configFile."lys-wm/config.yaml".source = pkgs.stubbe.gen.yaml "lys-wm-config.yaml" settings;
 
         home.file.".profile" = lib.mkIf (config.host.platform == "nixos") {
           text = ". ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh\n";
@@ -277,22 +267,6 @@
 
         };
 
-        stubbe.setup = {
-          lysWmReload.script = lib.getExe (
-            pkgs.stubbe.bashApp {
-              name = "lys-wm-reload";
-              text = ''
-                shopt -s nullglob
-                for sock in "/run/user/$(id -u)/lys-wm/"*.sock; do
-                  if ! ${lib.getExe' pkgs.lys-wm "lys-wmctl"} --socket "$sock" reload; then
-                    echo "lys-wm-reload: lys-wm at $sock kept its running config" >&2
-                  fi
-                done
-              '';
-            }
-          );
-
-        };
       };
     };
 }

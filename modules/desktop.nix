@@ -6,21 +6,7 @@ let
   };
   videoPlayer = "mpv.desktop";
   imageViewer = "imv.desktop";
-  lysViewer = "dev.stubbe.lys.viewer.desktop";
   fileManager = "dev.stubbe.lys.files.desktop";
-
-  desktopEntryMimeTypes =
-    path:
-    let
-      line = lib.findFirst (lib.hasPrefix "MimeType=") (throw "${path} declares no MimeType") (
-        lib.splitString "\n" (builtins.readFile path)
-      );
-    in
-    lib.filter (t: t != "") (lib.splitString ";" (lib.removePrefix "MimeType=" line));
-
-  lysViewerHandlers =
-    lib.genAttrs (desktopEntryMimeTypes "${inputs.lys}/viewer/resources/${lysViewer}")
-      (_: lysViewer);
 
   browserHandlers =
     browser:
@@ -73,18 +59,21 @@ let
     in
     browserHandlers browser
     // lib.genAttrs videoTypes (_: videoPlayer)
-    // lib.genAttrs imageTypes (_: imageViewer)
-    // lysViewerHandlers;
+    // lib.genAttrs imageTypes (_: imageViewer);
 in
 {
   flake.modules.nixos.desktop =
     { config, ... }:
     {
+      imports = [ inputs.lys.nixosModules.lys-files ];
+
       services.dbus.implementation = "broker";
 
       documentation.nixos.enable = false;
 
       xdg.mime.defaultApplications = mimeDefaults browserDesktopIds.${config.host.browser};
+
+      programs.lys-files.enable = config.stubbe.userFeatures.desktop;
     };
 
   flake.modules.homeManager.desktop =
@@ -94,43 +83,49 @@ in
       pkgs,
       ...
     }:
-    lib.mkIf config.features.desktop {
-      home.packages =
-        with pkgs;
-        [
-          networkmanager-openconnect
+    {
+      imports = [
+        inputs.lys.homeModules.lys-files
+        inputs.lys.homeModules.lys-viewer
+      ];
 
-          solaar
+      config = lib.mkIf config.features.desktop {
+        home.packages =
+          with pkgs;
+          [
+            networkmanager-openconnect
 
-          ddcutil
+            solaar
 
-          util-linux
-          xdg-utils
+            ddcutil
 
-          lys-files
-          lys-viewer
-        ]
-        ++ lib.optionals config.features.slack [
-          (pkgs.stubbe.wrapPackage {
-            pkg = pkgs.slack;
-            flags = [ "--disable-setuid-sandbox" ];
-          })
-        ];
+            util-linux
+            xdg-utils
+          ]
+          ++ lib.optionals config.features.slack [
+            (pkgs.stubbe.wrapPackage {
+              pkg = pkgs.slack;
+              flags = [ "--disable-setuid-sandbox" ];
+            })
+          ];
 
-      xdg.mimeApps = {
-        enable = true;
-        # Glob keys expand against shared-mime-info at eval time; exact keys
-        # would keep precedence over a glob match. The NixOS half above keeps
-        # the explicit list: xdg.mime has no glob support.
-        defaultApplications =
-          browserHandlers browserDesktopIds.${config.host.browser}
-          // {
-            "inode/directory" = fileManager;
+        xdg.mimeApps = {
+          enable = true;
+          defaultApplications = browserHandlers browserDesktopIds.${config.host.browser} // {
             "x-scheme-handler/file" = fileManager;
-            "video/*" = videoPlayer;
-            "image/*" = imageViewer;
-          }
-          // lysViewerHandlers;
+          };
+        };
+
+        programs = {
+          lys-files = {
+            enable = true;
+            defaultApplication = true;
+          };
+          lys-viewer = {
+            enable = true;
+            defaultApplication = true;
+          };
+        };
       };
     };
 }

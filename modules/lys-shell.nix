@@ -32,14 +32,11 @@ in
         lib.mkIf enabled {
           programs.lys-shell = {
             enable = true;
-            package = pkgs.lys-shell;
             systemd.enable = false;
-            settingsApp.package = pkgs.lys-settings;
             portal.enable = true;
           };
           programs.lys-login = {
             enable = true;
-            package = pkgs.lys-login;
             lock.enable = true;
             greeter.settings =
               loginScreen pkgs.stubbe.withHash.mauve
@@ -93,14 +90,7 @@ in
       ];
 
       config = lib.mkIf enabled {
-        services.lys-polkit = {
-          enable = true;
-          package = pkgs.lys-polkit;
-        };
-
-        stubbe.zshCompletions._lys-shell = "${lib.getExe config.programs.lys-shell.package} completions zsh";
-
-        xdg.configFile."lys-shell/config.yaml".force = true;
+        services.lys-polkit.enable = true;
 
         programs.lys-shell = {
           enable = true;

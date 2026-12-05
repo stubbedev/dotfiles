@@ -8,27 +8,10 @@ let
       ${name} = inputs.${name}.packages.${final.stdenv.hostPlatform.system}.default;
     }
   );
-  fromLys = lib.flip lib.genAttrs (
-    name: final: _prev: {
-      ${name} = inputs.lys.packages.${final.stdenv.hostPlatform.system}.${name};
-    }
-  );
 in
 {
   flake.overlays =
-    fromLys [
-      "lys-shell"
-      "lys-wm"
-      "lys-login"
-      "lys-splash"
-      "lys-secrets"
-      "lys-polkit"
-      "lys-settings"
-      "lys-power"
-      "lys-files"
-      "lys-viewer"
-    ]
-    // fromInputs [
+    fromInputs [
       "shell-lsp"
       "srv"
       "claude-code"
