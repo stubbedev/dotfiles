@@ -133,7 +133,7 @@ that the reference home's commands reach `phix help`.
 
 | Host      | Hardware                     | Disk                                          |
 | --------- | ---------------------------- | --------------------------------------------- |
-| `desktop` | NVIDIA                       | btrfs, persistent root                        |
+| `desktop` | NVIDIA                       | btrfs, root rolled back on every boot         |
 | `laptop`  | ThinkPad X1 Carbon (battery) | LUKS2 + btrfs, root rolled back on every boot |
 
 The attribute name doubles as the machine's LAN name (`desktop.local`,
@@ -155,8 +155,19 @@ checkout, logs, network, bluetooth, fingerprints, docker, … `/home` and `/nix`
 are their own subvolumes and unaffected. Users are immutable; change the
 password by writing a new hash to `/persist/passwords/<user>`.
 
-- **`host.secureBoot`** swaps systemd-boot for lanzaboote; enroll keys with
-  `sbctl` first.
+- **`host.secureBoot`** swaps systemd-boot for lanzaboote (on for the laptop).
+  Turning it on for a host, with the firmware in Secure Boot setup mode:
+
+  ```sh
+  sudo sbctl create-keys
+  sudo install -d /persist/var/lib && sudo cp -a /var/lib/sbctl /persist/var/lib/
+  phix switch                              # signs the boot entries
+  sudo sbctl enroll-keys --microsoft       # then reboot
+  sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/stubbe-data
+  ```
+
+  The copy into `/persist` matters: `/var/lib/sbctl` is only persisted once
+  the flag is on, so keys made before the switch would vanish on reboot.
 
 ## ANDROID HOST
 

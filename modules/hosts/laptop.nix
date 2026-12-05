@@ -14,6 +14,7 @@
         browser = "chrome";
         luks = true;
         hibernateSwapSize = 32;
+        secureBoot = true;
       };
 
       services = {
