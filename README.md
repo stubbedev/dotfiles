@@ -159,14 +159,15 @@ password by writing a new hash to `/persist/passwords/<user>`.
   Turning it on for a host, with the firmware in Secure Boot setup mode:
 
   ```sh
-  sudo sbctl create-keys
+  sudo "$(nix build --no-link --print-out-paths nixpkgs#sbctl)/bin/sbctl" create-keys
   sudo install -d /persist/var/lib && sudo cp -a /var/lib/sbctl /persist/var/lib/
   phix switch                              # signs the boot entries
   sudo sbctl enroll-keys --microsoft       # then reboot
   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/stubbe-data
   ```
 
-  The copy into `/persist` matters: `/var/lib/sbctl` is only persisted once
+  `sbctl` is only installed once the flag is on, hence the one-off build for
+  the first step. The copy into `/persist` matters: `/var/lib/sbctl` is only persisted once
   the flag is on, so keys made before the switch would vanish on reboot.
 
 ## ANDROID HOST
