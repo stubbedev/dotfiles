@@ -17,6 +17,15 @@ _: {
       ...
     }:
     lib.mkIf config.features.desktop {
+      home.activation.reloadPipewire = lib.mkForce (
+        lib.hm.dag.entryAfter [ "onFilesChange" ] ''
+          if [[ -v PIPEWIRE_RELOAD ]]; then
+            noteEcho "PipeWire config changed; it applies on the next login or after: systemctl --user restart pipewire"
+            unset PIPEWIRE_RELOAD
+          fi
+        ''
+      );
+
       # HM's pipewire module deploys these as SPA-JSON drop-ins under
       # pipewire.conf.d/ and wireplumber.conf.d/. Keys are flat and contain
       # dots ("monitor.alsa.rules"), so they must stay quoted: unquoted nix
