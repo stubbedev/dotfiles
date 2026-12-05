@@ -1,19 +1,6 @@
 { inputs, lib, ... }:
 let
-  sleepTargets = [
-    "suspend.target"
-    "hibernate.target"
-    "hybrid-sleep.target"
-    "suspend-then-hibernate.target"
-  ];
-
   logindWatchdogSec = "15min";
-
-  nmWake = {
-    description = "Wake NetworkManager after resume";
-    after = sleepTargets ++ [ "NetworkManager.service" ];
-    busctlArgs = "call org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Sleep b false";
-  };
 
   intelHybridModels = {
     alder-lake = [
@@ -64,15 +51,6 @@ in
       );
 
       systemd.services.systemd-logind.serviceConfig.WatchdogSec = logindWatchdogSec;
-
-      systemd.services.nm-wake-after-resume = {
-        inherit (nmWake) description after;
-        wantedBy = sleepTargets;
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = "-${lib.getExe' config.systemd.package "busctl"} ${nmWake.busctlArgs}";
-        };
-      };
 
       # These apply only while no lys-wm session runs: lys-wm holds the
       # handle-lid-switch inhibitor and applies the same policy itself,

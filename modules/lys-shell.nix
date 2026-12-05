@@ -106,10 +106,6 @@ in
           enable = true;
           systemd.target = config.wayland.systemd.target;
           settings = lib.recursiveUpdate loginScreenSettings {
-            # The upstream default pam-service `system-auth` does not exist on
-            # NixOS, so a dedicated /etc/pam.d/lys-shell is provisioned instead.
-            login.lock.pam-service = "lys-shell";
-
             idle.suspend-action = config.host.sleepVerb;
 
             bar = {
@@ -217,8 +213,6 @@ in
                 label-show = false;
               };
 
-              power.suspend-command = "systemctl ${config.host.sleepVerb}";
-
               keybind-mode = {
                 auto-hide = true;
                 label-show = false;
@@ -226,17 +220,6 @@ in
             };
           };
         };
-
-        xdg.dataFile."dbus-1/services/org.freedesktop.Notifications.service".source =
-          (pkgs.formats.ini { }).generate "org.freedesktop.Notifications.service"
-            {
-              "D-BUS Service" = {
-                Name = "org.freedesktop.Notifications";
-                Exec = "${lib.getExe' pkgs.coreutils "false"}";
-                SystemdService = "lys-shell.service";
-              };
-            };
-
       };
     };
 }

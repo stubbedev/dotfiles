@@ -170,31 +170,19 @@
 
       mailOpen = pkgs.stubbe.bashApp {
         name = "mail-open";
-        runtimeInputs = [ pkgs.jq ];
         text = ''
           APP_ID="dev.stubbe.mail"
-
-          spawn_term() {
-            exec ${config.stubbe.paths.terminal} --class="$APP_ID" -e nvim -c "$1"
-          }
+          TERMINAL_CMD=(${config.stubbe.paths.terminal} --class="$APP_ID" -e nvim -c)
 
           if [ "$#" -gt 0 ]; then
-            spawn_term "EmailOpen $*"
+            exec "''${TERMINAL_CMD[@]}" "EmailOpen $*"
           fi
 
-          if [[ "$XDG_CURRENT_DESKTOP" == "lys-wm" ]] && command -v lys-wmctl &> /dev/null; then
-            id=$(lys-wmctl windows | jq -r --arg c "$APP_ID" '.[] | select(.app_id == $c) | .id' | head -n1)
-            if [[ -n "$id" ]]; then
-              ws=$(lys-wmctl workspaces | jq -r '.[] | select(.focused) | .id')
-              lys-wmctl dispatch focuswindow "$id"
-              lys-wmctl dispatch movetoworkspace "$ws"
-              lys-wmctl dispatch focuswindow "$id"
-            else
-              spawn_term Email
-            fi
-          else
-            spawn_term Email
+          if [[ "$XDG_CURRENT_DESKTOP" == "lys-wm" ]]; then
+            exec lys-wmctl dispatch summon "^''${APP_ID//./\\.}$" "''${TERMINAL_CMD[*]}" Email
           fi
+
+          exec "''${TERMINAL_CMD[@]}" Email
         '';
       };
 

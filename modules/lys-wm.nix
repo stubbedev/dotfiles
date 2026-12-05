@@ -43,7 +43,6 @@
 
       bind = chord: action: { inherit chord action; };
       exec = command: "exec ${command}";
-      launch = command: exec "app2unit -- ${command}";
       locked = chord: action: bind chord action // { flags = [ "locked" ]; };
       repeating = chord: action: bind chord action // { flags = [ "repeating" ]; };
 
@@ -169,8 +168,8 @@
         ];
 
         binds = [
-          (bind "SUPER + Return" (launch "ghostty"))
-          (bind "SUPER + SHIFT + E" (launch "lys-files"))
+          (bind "SUPER + Return" (exec "ghostty"))
+          (bind "SUPER + SHIFT + E" (exec "lys-files"))
           (bind "SUPER + space" "global dev.stubbe.lys.shell:launcher")
           (bind "SUPER + SHIFT + space" (exec "lys-shell launcher -show run"))
           (bind "SUPER + CTRL + space" (exec "lys-shell launcher -show window"))
@@ -178,11 +177,9 @@
           (bind "Print" (exec "lys-shell screenshot region"))
           (bind "SUPER + Print" (exec "lys-shell screenshot window"))
           (bind "SUPER + SHIFT + R" (exec "lys-shell recorder toggle"))
-          (bind "SUPER + V" (
-            exec ''lys-shell launcher -show clipboard && wtype -M ctrl v -m ctrl && notify-send "Pasted selection"''
-          ))
-          (bind "SUPER + C" (exec ''wl-copy "$(wl-paste -p)" && notify-send "Copied selection"''))
-          (bind "SUPER + M" (launch "mail-open"))
+          (bind "SUPER + V" (exec "lys-shell launcher -show clipboard"))
+          (bind "SUPER + C" "copyprimary")
+          (bind "SUPER + M" (exec "mail-open"))
           (bind "SUPER + SHIFT + Q" "kill")
           (bind "SUPER + F" "fullscreen")
           (bind "SUPER + T" "togglefloating")
@@ -239,10 +236,6 @@
             tearing = true;
           }
         ];
-
-        autostart = [
-          "wl-clip-persist --clipboard regular"
-        ];
       };
 
       sessionTarget = [ config.wayland.systemd.target ];
@@ -256,13 +249,7 @@
           package = pkgs.lys-wm;
         };
 
-        home.packages = with pkgs; [
-          app2unit
-          wl-clipboard
-          wl-clip-persist
-          wtype
-          libnotify
-        ];
+        home.packages = [ pkgs.wl-clipboard ];
 
         xdg.configFile."lys-wm/config.yaml".source = pkgs.stubbe.gen.yaml "lys-wm-config.yaml" settings;
 
