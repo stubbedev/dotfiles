@@ -1,11 +1,23 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.secrets =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ inputs.sops-nix.homeManagerModules.sops ];
 
       sops.age.sshKeyPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
+
+      home.sessionVariables.SOPS_AGE_KEY_CMD = lib.escapeShellArgs [
+        (lib.getExe pkgs.ssh-to-age)
+        "-private-key"
+        "-i"
+        (lib.head config.sops.age.sshKeyPaths)
+      ];
 
       home.packages = with pkgs; [
         sops
