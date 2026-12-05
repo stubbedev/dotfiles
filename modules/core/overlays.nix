@@ -34,12 +34,6 @@ in
           };
         };
 
-      vue-language-server-node = _final: prev: {
-        vue-language-server = prev.vue-language-server.override {
-          nodejs-slim = prev.nodejs-slim_24;
-        };
-      };
-
       # Prebuilt release binary. The version lives in the `yayamlls` input URL
       # and is pinned by flake.lock like every other input; no hashes or
       # versions are written down here. (It used to scrape the releases atom at
@@ -76,12 +70,6 @@ in
         };
       };
 
-      # tela-circle-icon-theme 2026-07-07 ships three symlinks to icons
-      # that do not exist in the release (xsi-addon-symbolic.svg,
-      # org.xfce.appfinder.svg); the stdenv noBrokenSymlinks check rejects
-      # the whole package for it. Upstream declined to skip the check for
-      # the square sibling (nixpkgs#382288), so prune the dangling links
-      # here. Deletable once the theme or nixpkgs adapts.
       tmux-socket-activation-stdin = _final: prev: {
         tmux = prev.tmux.overrideAttrs (old: {
           postPatch = (old.postPatch or "") + ''
@@ -90,41 +78,6 @@ in
               'server_start(client_proc, flags, base, -1, NULL)'
           '';
         });
-      };
-
-      tela-icon-fix = _final: prev: {
-        tela-circle-icon-theme = prev.tela-circle-icon-theme.overrideAttrs (old: {
-          preFixup = (old.preFixup or "") + ''
-            find $out/share/icons -xtype l -delete
-          '';
-        });
-      };
-
-      # Assorted Python 3.14 / new-toolchain fallout in nixpkgs. Each override is
-      # deletable once nixpkgs or upstream adapts.
-      python-fixes = _final: prev: {
-        catppuccin-gtk = prev.catppuccin-gtk.overrideAttrs (old: {
-          postPatch = (old.postPatch or "") + ''
-            sed -i '/type=bool,/d' sources/build/args.py
-          '';
-        });
-
-        pythonPackagesExtensions = (prev.pythonPackagesExtensions or [ ]) ++ [
-          (pyfinal: pyprev: {
-            click-threading = pyprev.click-threading.overridePythonAttrs (_old: {
-              disabledTestPaths = [ "docs/conf.py" ];
-            });
-
-            catppuccin = pyprev.catppuccin.overridePythonAttrs (_old: {
-              nativeCheckInputs = [
-                pyfinal.pytestCheckHook
-                pyfinal.pygments
-                pyfinal.rich
-              ];
-              disabledTestPaths = [ "tests/test_matplotlib.py" ];
-            });
-          })
-        ];
       };
     };
 }

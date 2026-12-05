@@ -57,13 +57,12 @@
       {
         # nixpkgs hardcodes MOZ_LEGACY_PROFILES=1 to keep the historical
         # ~/.mozilla/firefox path; stripping it gets the XDG default instead.
-        # libxul.so needs libpng-apng, which the nixpkgs wrapper leaves off
-        # LD_LIBRARY_PATH, so ld.so.cache finds the host's stock libpng first.
         # Under XWayland libinput gesture events are swallowed unless
-        # MOZ_USE_XINPUT2 is set, so both are set for the X11-fallback path.
+        # MOZ_USE_XINPUT2 is set.
         home.packages = [
           (pkgs.stubbe.wrapPackage {
             pkg = pkgs.firefox.override {
+              nativeMessagingHosts = [ pkgs.tridactyl-native ];
               extraPolicies = {
                 Homepage = {
                   URL = pkgs.stubbe.newtabUrl;
@@ -117,24 +116,10 @@
                 }
               '';
             };
-            env = {
-              MOZ_ENABLE_WAYLAND = "1";
-              MOZ_USE_XINPUT2 = "1";
-            };
+            env.MOZ_USE_XINPUT2 = "1";
             unset = [ "MOZ_LEGACY_PROFILES" ];
-            prefix.LD_LIBRARY_PATH = "${pkgs.libpng.out}/lib";
           })
-          pkgs.tridactyl-native
         ];
-
-        home.file =
-          let
-            manifest = "${pkgs.tridactyl-native}/lib/mozilla/native-messaging-hosts/tridactyl.json";
-          in
-          {
-            ".mozilla/native-messaging-hosts/tridactyl.json".source = manifest;
-            ".config/mozilla/native-messaging-hosts/tridactyl.json".source = manifest;
-          };
 
         xdg.configFile = {
           "tridactyl/tridactylrc".text = ''

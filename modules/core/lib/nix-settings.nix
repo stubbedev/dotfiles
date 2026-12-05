@@ -41,9 +41,6 @@ _: {
 
     nixpkgsConfig = {
       allowUnfree = true;
-      permittedInsecurePackages = [
-        "dcraw-9.28.0"
-      ];
     };
   };
 }

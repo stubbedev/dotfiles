@@ -8,7 +8,6 @@ _: {
         flags ? [ ],
         env ? { },
         unset ? [ ],
-        prefix ? { },
         suffix ? { },
         run ? [ ],
         includeUpstream ? true,
@@ -31,14 +30,6 @@ _: {
               "--unset"
               k
             ]) unset)
-            (lib.concatLists (
-              lib.mapAttrsToList (k: v: [
-                "--prefix"
-                k
-                ":"
-                v
-              ]) prefix
-            ))
             (lib.concatLists (
               lib.mapAttrsToList (k: v: [
                 "--suffix"
@@ -70,12 +61,5 @@ _: {
         };
       };
 
-    withDriverLibs =
-      { stubbe, ... }:
-      pkg:
-      stubbe.wrapPackage {
-        inherit pkg;
-        suffix.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-      };
   };
 }

@@ -15,9 +15,7 @@ _: {
     lib.mkIf config.features.desktop {
       programs.btop = {
         enable = true;
-        # Not a plain `pkgs.btop`: btop dlopens libnvidia-ml.so for its GPU
-        # panel, and a dlopen by soname does not go through glvnd.
-        package = pkgs.stubbe.withDriverLibs pkgs.btop;
+        package = pkgs.btop-cuda;
 
         themes.${themeName} = lib.concatStringsSep "\n" (
           lib.mapAttrsToList (key: value: ''theme[${key}]="${value}"'') {

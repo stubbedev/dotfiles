@@ -9,7 +9,7 @@ _: {
       liveRoot = "${config.stubbe.paths.dotfiles}/src";
 
       sourceOf = m: if m.src != null then "${liveRoot}/${m.src}" else "${m.source}";
-      targetOf = m: "${config.home.homeDirectory}/${m.target}";
+      targetOf = m: "${config.home.homeDirectory}/${m.name}";
 
       renderEntry =
         m:
@@ -27,59 +27,43 @@ _: {
           copy = ''
             mkdir -p "$(dirname ${dst})"
             rm -rf ${dst}
-            install -m ${m.mode} ${src} ${dst}
+            install -m 0644 ${src} ${dst}
           '';
         }
         .${m.method};
 
-      entries = lib.attrValues config.stubbe.mutable;
+      entries = lib.mapAttrsToList (name: m: m // { inherit name; }) config.stubbe.mutable;
     in
     {
       options.stubbe.mutable = lib.mkOption {
         description = "Files installed writable rather than as read-only store symlinks, keyed by path relative to $HOME.";
         default = { };
         type = lib.types.attrsOf (
-          lib.types.submodule (
-            { name, ... }:
-            {
-              options = {
-                target = lib.mkOption {
-                  type = lib.types.str;
-                  default = name;
-                  defaultText = "the attribute name";
-                  description = "Path relative to $HOME. Defaults to the attribute name.";
-                };
-
-                method = lib.mkOption {
-                  type = lib.types.enum [
-                    "link"
-                    "copy"
-                  ];
-                  default = "link";
-                  description = "link: symlink the live checkout. copy: re-assert our content each switch.";
-                };
-
-                src = lib.mkOption {
-                  type = lib.types.nullOr lib.types.str;
-                  default = null;
-                  description = "Path under `<stubbe.paths.dotfiles>/src`, resolved at activation time so checkout edits are live.";
-                };
-
-                source = lib.mkOption {
-                  type = lib.types.nullOr lib.types.path;
-                  default = null;
-                  description = "A store path to install instead of a checkout path. Mutually exclusive with `src`.";
-                };
-
-                mode = lib.mkOption {
-                  type = lib.types.strMatching "[0-7]{3,4}";
-                  default = "0644";
-                  description = "File mode for `copy`.";
-                };
+          lib.types.submodule {
+            options = {
+              method = lib.mkOption {
+                type = lib.types.enum [
+                  "link"
+                  "copy"
+                ];
+                default = "link";
+                description = "link: symlink the live checkout. copy: re-assert our content each switch.";
               };
 
-            }
-          )
+              src = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "Path under `<stubbe.paths.dotfiles>/src`, resolved at activation time so checkout edits are live.";
+              };
+
+              source = lib.mkOption {
+                type = lib.types.nullOr lib.types.path;
+                default = null;
+                description = "A store path to install instead of a checkout path. Mutually exclusive with `src`.";
+              };
+            };
+
+          }
         );
       };
 
@@ -87,18 +71,16 @@ _: {
         assertions = lib.concatMap (m: [
           {
             assertion = (m.src != null) != (m.source != null);
-            message = "stubbe.mutable.\"${m.target}\": set exactly one of `src` (live checkout) or `source` (generated).";
+            message = "stubbe.mutable.\"${m.name}\": set exactly one of `src` (live checkout) or `source` (generated).";
           }
           {
             assertion = m.method != "link" || m.src != null;
-            message = "stubbe.mutable.\"${m.target}\": method \"link\" needs `src` — a store path cannot be made writable.";
+            message = "stubbe.mutable.\"${m.name}\": method \"link\" needs `src` — a store path cannot be made writable.";
           }
         ]) entries;
 
         home.activation.mutableFiles = lib.mkIf (entries != [ ]) (
-          lib.hm.dag.entryAfter [ "linkGeneration" ] (
-            lib.concatMapStringsSep "\n" renderEntry (lib.sort (a: b: a.target < b.target) entries)
-          )
+          lib.hm.dag.entryAfter [ "linkGeneration" ] (lib.concatMapStringsSep "\n" renderEntry entries)
         );
       };
     };

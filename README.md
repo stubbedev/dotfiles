@@ -59,10 +59,10 @@ semantics. `bin/stb-install-nixos` is baked into the installer ISO.
 
 3. **Three layers of shared code, and no fourth.**
    - `stubbe.lib.*` (`modules/core/lib/`) — pure data and pure functions:
-     `colors`, `theme`, `newtabUrl`, `cache`, `managedBy`. Needs nothing; mirrored as `flake.lib`.
+     `colors`, `theme`, `newtabUrl`, `cache`. Needs nothing; mirrored as `flake.lib`.
    - `pkgs.stubbe.*` (`modules/core/pkgs/`) — every builder that needs `pkgs`:
      `secret`, `bashApp`, `zshApp`, `shellScript`, `gen`, `wrapPackage`,
-     `withDriverLibs`, `check`, and the `setup.json*` script fragments. Re-exports all of
+     `check`. Re-exports all of
      `stubbe.lib`, and is reachable from any module of any class because it
      rides on `pkgs`.
    - `config.stubbe.*` — options for anything derived from the evaluated
