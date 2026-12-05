@@ -15,6 +15,14 @@
       pamExec = "${config.security.pam.package}/lib/security/pam_exec.so";
     in
     {
+      config.systemd.services.fprintd = lib.mkIf config.services.fprintd.enable {
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig.ExecStart = [
+          ""
+          "${config.services.fprintd.package}/libexec/fprintd --no-timeout"
+        ];
+      };
+
       options.security.pam.services = lib.mkOption {
         type = lib.types.attrsOf (
           lib.types.submodule (
