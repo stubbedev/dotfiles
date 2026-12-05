@@ -111,71 +111,9 @@ in
           squashfsCompression = "zstd -Xcompression-level 15";
         };
 
-        boot = {
-          zfs.forceImportRoot = false;
-
-          supportedFilesystems = lib.mkAfter [
-            "btrfs"
-            "vfat"
-          ];
-
-          kernelModules = lib.mkAfter [
-            "r8169" # Realtek Gigabit PCIe (most consumer boards)
-            "r8168" # Realtek Gigabit alt driver
-            "r8152" # Realtek USB ethernet
-            "e1000" # Intel Gigabit (older)
-            "e1000e" # Intel Gigabit (NUCs, ThinkPads)
-            "igb" # Intel Gigabit (server / newer)
-            "ixgbe" # Intel 10G
-            "i40e" # Intel 40G / X710
-            "tg3" # Broadcom Gigabit
-            "bnx2x" # Broadcom 10G
-            "sky2" # Marvell Gigabit
-            "atl1c" # Qualcomm/Atheros wired
-            "alx" # Qualcomm/Atheros wired (newer)
-            "forcedeth" # nForce onboard
-            "ax88179_178a" # ASIX USB 3.0 ethernet (common dongles)
-            "cdc_ether" # Generic CDC ethernet / USB tethering
-            "cdc_ncm" # CDC NCM (4G modems, some hubs)
-            "r8153_ecm" # Realtek USB 3.0 ethernet
-            "lan78xx" # Microchip USB 3.0 ethernet
-            "smsc75xx" # SMSC USB ethernet
-            "smsc95xx" # SMSC USB ethernet (Raspberry Pi style)
-
-            "iwlwifi" # Intel WiFi 4/5/6/6E/7 (dominant in laptops)
-            "iwldvm" # Intel WiFi 4000 series firmware driver
-            "iwlmvm" # Intel WiFi 5000+ series firmware driver
-            "ath9k" # Qualcomm 802.11n PCIe
-            "ath9k_htc" # Qualcomm 802.11n USB
-            "ath10k_pci" # Qualcomm 802.11ac PCIe
-            "ath11k_pci" # Qualcomm 802.11ax PCIe
-            "rtw88_pci" # Realtek 802.11ac PCIe
-            "rtw88_8822be"
-            "rtw88_8822ce"
-            "rtw88_8821ce" # Realtek 802.11ac chips
-            "rtw89_pci" # Realtek 802.11ax PCIe
-            "rtw89_8852be"
-            "rtw89_8852ce" # Realtek 802.11ax chips
-            "mt7921e" # MediaTek 802.11ax PCIe (AMD budget laptops)
-            "mt7915e" # MediaTek 802.11ax PCIe (newer)
-            "mt7601u" # MediaTek USB WiFi (cheap dongles)
-            "brcmfmac" # Broadcom FullMAC (common in Macs, RPi, Chromebooks)
-            "brcmsmac" # Broadcom SoftMAC
-            "b43" # Broadcom 43xx (older)
-
-            "btusb" # USB Bluetooth (covers most BT dongles + built-in)
-            "btintel" # Intel Bluetooth
-            "btrtl" # Realtek Bluetooth
-            "btmtk" # MediaTek Bluetooth
-
-            "hid_generic" # Generic HID fallback
-            "i2c_hid" # I2C HID (laptop touchpads/keyboards)
-            "i2c_hid_acpi"
-          ];
-        };
+        boot.zfs.forceImportRoot = false;
 
         hardware.enableAllFirmware = true;
-        nixpkgs.config.allowUnfree = true;
 
         networking = {
           hostName = lib.mkForce "stubbe-iso";
@@ -184,20 +122,9 @@ in
           wireless.iwd.enable = true;
         };
 
-        programs.lys-login.greeter.enable = lib.mkForce false;
-
         services = {
-          xserver.enable = lib.mkForce false;
           getty.autologinUser = lib.mkForce "root";
-
-          openssh = {
-            enable = true;
-            settings = {
-              PasswordAuthentication = false;
-              KbdInteractiveAuthentication = false;
-              PermitRootLogin = "prohibit-password";
-            };
-          };
+          openssh.settings.PermitRootLogin = "prohibit-password";
         };
         users.users.root.initialHashedPassword = lib.mkForce "";
 

@@ -8,50 +8,27 @@ let
 
   thrashingTmpfiles = "w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000";
 
-  oomdMemoryPressure = {
-    ManagedOOMMemoryPressure = "kill";
-    ManagedOOMMemoryPressureLimit = "80%";
-  };
-
-  oomdSlices = {
-    "-" = oomdMemoryPressure // {
-      ManagedOOMSwap = "kill";
-    };
-    system = oomdMemoryPressure;
-    user = oomdMemoryPressure;
-  };
-
-  oomdUserSlice = {
-    Slice = oomdMemoryPressure;
-  };
-
   oomKillMessages = {
     d989611b15e44c9dbf31e3c81256e4ed = "systemd-oomd";
     fe6faa94e7774663a0da52717891d8ef = "the kernel OOM killer";
   };
 in
 {
-  flake.modules.nixos.memory =
-    { lib, pkgs, ... }:
-    {
-      zramSwap = {
-        enable = true;
-        algorithm = "zstd";
-        memoryPercent = 50;
-      };
+  flake.modules.nixos.memory = {
+    zramSwap.enable = true;
 
-      boot.kernel.sysctl = memorySysctl;
+    boot.kernel.sysctl = memorySysctl;
 
-      systemd = {
-        tmpfiles.rules = [ thrashingTmpfiles ];
-        oomd.enable = true;
-        slices = lib.mapAttrs (_: sliceConfig: { inherit sliceConfig; }) oomdSlices;
-        user.units.slice = {
-          text = pkgs.stubbe.gen.unitText oomdUserSlice;
-          overrideStrategy = "asDropin";
-        };
+    systemd = {
+      tmpfiles.rules = [ thrashingTmpfiles ];
+      oomd = {
+        enableRootSlice = true;
+        enableSystemSlice = true;
+        enableUserSlices = true;
       };
+      slices."-".sliceConfig.ManagedOOMSwap = "kill";
     };
+  };
 
   flake.modules.homeManager.memory =
     {

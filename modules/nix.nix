@@ -72,28 +72,16 @@ in
         gc = {
           automatic = true;
           dates = "weekly";
-          options = "";
-        };
-
-        optimise = {
-          automatic = true;
-          dates = [ "weekly" ];
         };
 
         # A stale `nix-channel --update` could drift the system off flake.lock.
         channel.enable = false;
       };
 
-      # Idle scheduling makes the weekly timers yield to anything interactive.
-      systemd.services = {
-        nix-gc.serviceConfig = {
-          IOSchedulingClass = "idle";
-          CPUSchedulingPolicy = "idle";
-        };
-        nix-optimise.serviceConfig = {
-          IOSchedulingClass = "idle";
-          CPUSchedulingPolicy = "idle";
-        };
+      # Idle scheduling makes the weekly GC yield to anything interactive.
+      systemd.services.nix-gc.serviceConfig = {
+        IOSchedulingClass = "idle";
+        CPUSchedulingPolicy = "idle";
       };
 
       system.activationScripts.pruneSystemGenerations.text = ''
@@ -153,7 +141,6 @@ in
       # weekly, and on Android `nix-on-droid trim` owns it.
       services.home-manager.autoExpire = {
         enable = !onAndroid;
-        timestamp = "-30 days";
         frequency = "weekly";
       };
 

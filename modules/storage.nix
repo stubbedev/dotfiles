@@ -54,22 +54,16 @@ _: {
         services = {
           smartd = {
             enable = true;
-            autodetect = true;
-            notifications.x11.enable = true;
+            notifications.systembus-notify.enable = true;
           };
-
-          udisks2.enable = true;
 
           gvfs.enable = true;
 
           btrfs.autoScrub = lib.mkIf config.host.installed {
             enable = true;
-            interval = "monthly";
             fileSystems = [ "/" ];
           };
         };
-
-        boot.supportedFilesystems = lib.mkIf config.host.installed [ "btrfs" ];
 
         boot.initrd.luks.devices = lib.mkIf (config.host.installed && storage.luksName != null) {
           ${storage.luksName} = {

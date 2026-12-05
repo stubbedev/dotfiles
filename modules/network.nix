@@ -1,6 +1,10 @@
-_: {
+let
+  selfAuthorizedKey = "%h/.ssh/id_ed25519.pub";
+in
+{
   flake.modules.nixos.network =
     {
+      config,
       lib,
       pkgs,
       ...
@@ -13,7 +17,6 @@ _: {
           wifi.powersave = true;
         };
         firewall = {
-          enable = true;
           # Stealth: drop ICMP echo from non-LAN. Breaks ping diagnostics but
           # stops trivial host enumeration.
           allowPing = false;
@@ -25,6 +28,7 @@ _: {
         # mkDefault so the live ISO can override to "prohibit-password" —
         # root login over SSH is the only way to remote-debug a stuck install.
         settings = lib.mapAttrs (_: lib.mkDefault) pkgs.stubbe.sshdSettings;
+        authorizedKeysFiles = lib.mkIf config.stubbe.userFeatures.openssh [ selfAuthorizedKey ];
       };
 
       # NM-wait-online blocks boot until any connection is up; on a desktop with
@@ -69,6 +73,7 @@ _: {
               Port = pkgs.stubbe.lanHosts.${config.host.flakeAttr}.port;
               HostKey = sshdHostKey;
               PidFile = "none";
+              AuthorizedKeysFile = ".ssh/authorized_keys ${selfAuthorizedKey}";
             }
           )
       );
@@ -118,21 +123,5 @@ _: {
         Install.WantedBy = [ "default.target" ];
       };
 
-      stubbe.setup = {
-        sshSelfAuth = lib.mkIf config.features.openssh {
-          script = ''
-            pub="$HOME/.ssh/id_ed25519.pub"
-            auth="$HOME/.ssh/authorized_keys"
-            if [ -f "$pub" ]; then
-              install -d -m 0700 "$HOME/.ssh"
-              touch "$auth"
-              chmod 600 "$auth"
-              if ! grep -qxF "$(cat "$pub")" "$auth"; then
-                cat "$pub" >> "$auth"
-              fi
-            fi
-          '';
-        };
-      };
     };
 }

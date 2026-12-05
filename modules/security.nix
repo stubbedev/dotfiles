@@ -10,8 +10,6 @@
       imports = [ inputs.lys.nixosModules.lys-secrets ];
 
       security.sudo = {
-        wheelNeedsPassword = true;
-
         execWheelOnly = true;
 
         extraConfig = ''
@@ -77,16 +75,5 @@
             });
           '';
       };
-    };
-
-  flake.modules.homeManager.security =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
-    {
-      home.packages = lib.mkIf config.features.desktop [ pkgs.gnupg ];
     };
 }

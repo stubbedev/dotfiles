@@ -116,7 +116,6 @@ in
       # srv's DNS registers via a systemd-resolved drop-in; lookups must reach
       # resolved's stub (127.0.0.53), so NM may not bypass it.
       services.resolved.enable = true;
-      networking.networkmanager.dns = "systemd-resolved";
 
       environment.etc."systemd/resolved.conf.d/srv-local.conf".text = routing;
       systemd.services.systemd-resolved.restartTriggers = [ routing ];
