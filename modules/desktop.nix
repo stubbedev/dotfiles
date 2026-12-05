@@ -73,7 +73,10 @@ in
 
       xdg.mime.defaultApplications = mimeDefaults browserDesktopIds.${config.host.browser};
 
-      programs.lys-files.enable = config.stubbe.userFeatures.desktop;
+      programs = {
+        lys-files.enable = config.stubbe.userFeatures.desktop;
+        solaar.enable = config.stubbe.userFeatures.desktop;
+      };
     };
 
   flake.modules.homeManager.desktop =
@@ -90,24 +93,15 @@ in
       ];
 
       config = lib.mkIf config.features.desktop {
-        home.packages =
-          with pkgs;
-          [
-            networkmanager-openconnect
-
-            solaar
-
-            ddcutil
-
-            util-linux
-            xdg-utils
-          ]
-          ++ lib.optionals config.features.slack [
-            (pkgs.stubbe.wrapPackage {
-              pkg = pkgs.slack;
-              flags = [ "--disable-setuid-sandbox" ];
-            })
-          ];
+        home.packages = [
+          pkgs.ddcutil
+        ]
+        ++ lib.optionals config.features.slack [
+          (pkgs.stubbe.wrapPackage {
+            pkg = pkgs.slack;
+            flags = [ "--disable-setuid-sandbox" ];
+          })
+        ];
 
         xdg.mimeApps = {
           enable = true;

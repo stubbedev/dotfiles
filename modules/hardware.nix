@@ -1,10 +1,5 @@
 { lib, ... }:
 let
-  inotifyLimits = {
-    "fs.inotify.max_user_watches" = 524288;
-    "fs.inotify.max_user_instances" = 512;
-  };
-
   touchpadDriver = "/sys/bus/i2c/drivers/i2c_hid_acpi";
   touchpadDevice = "i2c-SNSL0028:00";
   touchpadRebindDescription = "Rebind wedged i2c-hid touchpad after dock undock";
@@ -91,7 +86,6 @@ in
             "virtio_blk"
             "virtio_scsi"
           ];
-          kernelModules = [ ];
         };
         kernelModules = [
           "kvm-intel"
@@ -100,10 +94,6 @@ in
         ];
 
         tmp.cleanOnBoot = true;
-
-        # The 65536 default is exhausted by webpack-dev-server + octane --watch
-        # over large node_modules trees → ENOSPC "file watchers reached".
-        kernel.sysctl = inotifyLimits;
       };
 
       hardware = {
@@ -114,11 +104,6 @@ in
         };
 
         i2c.enable = true;
-
-        # solaar needs these rules to reach the receiver hidraw node without
-        # root. enableGraphical stays off: it would add a second copy of solaar,
-        # which already ships from home-manager.
-        logitech.wireless.enable = true;
       };
 
       services.fwupd.enable = true;

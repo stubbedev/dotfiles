@@ -12,10 +12,7 @@
       config = lib.mkIf config.stubbe.userFeatures.lysWm {
         programs.lys-wm.enable = true;
 
-        programs.lys-login.greeter = {
-          enable = true;
-          displayManager = "lys-login";
-        };
+        programs.lys-login.greeter.enable = true;
       };
     };
 
@@ -94,13 +91,8 @@
       settings = {
         env = {
           GDK_BACKEND = "wayland";
-          GTK_USE_PORTAL = "0";
-          COLOR_SCHEME = "prefer-dark";
           ELECTRON_OZONE_PLATFORM_HINT = "auto";
-          MOZ_ENABLE_WAYLAND = "1";
           TERMINAL = "ghostty";
-          XCURSOR_THEME = pkgs.stubbe.theme.cursor;
-          XCURSOR_SIZE = toString pkgs.stubbe.theme.cursorSize;
         }
         // lib.optionalAttrs config.host.graphicsNvidia {
           __GLX_VENDOR_LIBRARY_NAME = "nvidia";

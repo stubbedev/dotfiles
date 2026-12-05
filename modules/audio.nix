@@ -5,12 +5,9 @@ _: {
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      wireplumber.enable = true;
     };
 
     security.rtkit.enable = true;
-
-    services.pulseaudio.enable = false;
   };
 
   flake.modules.homeManager.audio =
@@ -20,12 +17,6 @@ _: {
       ...
     }:
     lib.mkIf config.features.desktop {
-      # The module symlinks each config dir whole; the live ones still hold
-      # the previous generation's individually-managed drop-ins, so clobber
-      # them.
-      xdg.configFile."pipewire".force = true;
-      xdg.configFile."wireplumber".force = true;
-
       # HM's pipewire module deploys these as SPA-JSON drop-ins under
       # pipewire.conf.d/ and wireplumber.conf.d/. Keys are flat and contain
       # dots ("monitor.alsa.rules"), so they must stay quoted: unquoted nix
@@ -34,38 +25,12 @@ _: {
       services.pipewire = {
         enable = true;
 
-        configs = {
-          "10-realtime-scheduling" = {
-            "context.modules" = [
-              {
-                name = "libpipewire-module-rt";
-                args = {
-                  "nice.level" = -11;
-                  "rt.prio" = 88;
-                  "rt.time.soft" = -1;
-                  "rt.time.hard" = -1;
-                };
-                flags = [
-                  "ifexists"
-                  "nofail"
-                ];
-              }
-            ];
-          };
-
-          "12-default-clock-rate" = {
-            "context.properties" = {
-              "default.clock.rate" = 48000;
-              "default.clock.allowed-rates" = [
-                44100
-                48000
-                88200
-                96000
-              ];
-              "default.resample.quality" = 4;
-            };
-          };
-        };
+        configs."12-default-clock-rate"."context.properties"."default.clock.allowed-rates" = [
+          44100
+          48000
+          88200
+          96000
+        ];
 
         wireplumber = {
           enable = true;
@@ -88,9 +53,7 @@ _: {
                   };
                 }
               ];
-              "monitor.alsa.properties" = {
-                "alsa.reserve" = false;
-              };
+              "wireplumber.profiles".main."monitor.alsa.reserve-device" = "disabled";
             };
 
             "51-alsa-usb-dock" = {
@@ -124,11 +87,7 @@ _: {
               ];
             };
 
-            "60-disable-bt-autoswitch" = {
-              "monitor.bluez.properties" = {
-                "bluez5.autoswitch-profile" = false;
-              };
-            };
+            "60-disable-bt-autoswitch"."wireplumber.settings"."bluetooth.autoswitch-to-headset-profile" = false;
           };
         };
       };

@@ -59,7 +59,6 @@ in
       services.logind.settings.Login = {
         HandleLidSwitch = config.host.sleepVerb;
         HandleLidSwitchExternalPower = "ignore";
-        HandleLidSwitchDocked = "ignore";
       };
 
       systemd.sleep.settings.Sleep = lib.mkIf (config.host.sleepVerb == "suspend-then-hibernate") {

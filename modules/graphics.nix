@@ -15,14 +15,6 @@ _: {
       };
 
       boot = {
-        extraModulePackages = [
-          config.boot.kernelPackages.nvidiaPackages.production.open
-        ];
-
-        # Loads on non-NVIDIA hosts too, where it fails -ENODEV without the
-        # hardware; systemd-modules-load tolerates that.
-        kernelModules = [ "nvidia" ];
-
         # nouveau is omitted deliberately; the kernel only binds whichever of
         # i915/amdgpu matches real hardware.
         initrd.kernelModules =
@@ -43,22 +35,14 @@ _: {
         # The boot splash attaches to simpledrm's framebuffer, which is freed when the real
         # GPU driver loads, and then paints into nothing. simpledrm is CONFIG=y here,
         # so blacklistedKernelModules and module_blacklist= are both no-ops.
-        kernelParams = [
-          "initcall_blacklist=simpledrm_platform_driver_init"
-        ]
-        ++ lib.optional hasNvidia "nvidia-drm.fbdev=1";
+        kernelParams = [ "initcall_blacklist=simpledrm_platform_driver_init" ];
       };
 
-      services.xserver.videoDrivers = lib.optionals hasNvidia [ "nvidia" ] ++ [
-        "modesetting"
-        "fbdev"
-      ];
+      services.xserver.videoDrivers = lib.mkIf hasNvidia [ "nvidia" ];
 
       hardware.nvidia = lib.mkIf hasNvidia {
-        modesetting.enable = true;
         open = true;
         package = config.boot.kernelPackages.nvidiaPackages.production;
       };
-
     };
 }

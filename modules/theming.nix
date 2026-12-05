@@ -26,15 +26,7 @@ in
       # otherwise activation errors with "dconf is not enabled".
       programs.dconf.enable = true;
 
-      qt = {
-        enable = true;
-        platformTheme = "qt5ct";
-      };
-
       environment.sessionVariables = {
-        MOZ_ENABLE_WAYLAND = "1";
-        MOZ_USE_XINPUT2 = "1";
-
         XCURSOR_THEME = pkgs.stubbe.theme.cursor;
         XCURSOR_SIZE = toString pkgs.stubbe.theme.cursorSize;
       };
@@ -45,10 +37,7 @@ in
         fontconfig.enable = true;
       };
 
-      environment.systemPackages = with pkgs; [
-        catppuccin-kvantum
-        vimix-cursors
-      ];
+      environment.systemPackages = [ pkgs.vimix-cursors ];
     };
 
   flake.modules.homeManager.theming =
@@ -117,7 +106,6 @@ in
 
       gtk = {
         enable = true;
-        gtk2.force = true;
 
         font = {
           name = sansFont;
@@ -197,137 +185,11 @@ in
         };
       };
 
-      home = {
-        packages =
-          fontPackages pkgs
-          ++ (with pkgs; [
-            adwaita-icon-theme
-            vimix-icon-theme
-            hicolor-icon-theme
-            gnome-themes-extra # includes the Adwaita-dark GTK theme
-          ]);
-
-        file = {
-          # dotIcons writes this; the live copy is an LXAppearance leftover
-          # inheriting DMZ-Black, a theme no longer installed.
-          ".icons/default/index.theme".force = true;
-
-          ".local/share/icons/Vimix-dark".source = "${pkgs.vimix-icon-theme}/share/icons/Vimix-dark";
-
-          ".local/share/flatpak/overrides/global".source = pkgs.stubbe.gen.ini "flatpak-global" {
-            Context.filesystems = "xdg-config/gtk-3.0:ro;xdg-config/gtk-4.0:ro;~/.themes:ro;~/.icons:ro;/nix/store:ro";
-            Environment = {
-              GTK_THEME = "Adwaita-dark";
-              QT_QPA_PLATFORMTHEME = "kde";
-              QT_STYLE = "breeze";
-              COLOR_SCHEME = "prefer-dark";
-              GDK_BACKEND = "wayland,x11";
-            };
-          };
-          ".local/share/flatpak/overrides/com.valvesoftware.Steam" = {
-            source = pkgs.stubbe.gen.ini "flatpak-steam" {
-              Context.filesystems = "/run/user/1000";
-            };
-            force = true;
-          };
-        };
-      };
-
-      # kdeglobals must be a real file, not a store symlink: Flatpak sandboxes
-      # cannot follow a /nix/store path out of the app's filesystem namespace,
-      # so a symlinked kdeglobals leaves every Qt flatpak unthemed.
-      stubbe.mutable.".config/kdeglobals" = {
-        method = "copy";
-        source =
-          let
-            breezeColors = {
-              DecorationFocus = "61,174,233";
-              DecorationHover = "61,174,233";
-              ForegroundActive = "61,174,233";
-              ForegroundInactive = "161,169,177";
-              ForegroundLink = "29,153,243";
-              ForegroundNegative = "218,68,83";
-              ForegroundNeutral = "246,116,0";
-              ForegroundNormal = "252,252,252";
-              ForegroundPositive = "39,174,96";
-              ForegroundVisited = "155,89,182";
-            };
-          in
-          pkgs.stubbe.gen.ini "kdeglobals" {
-            General = {
-              ColorScheme = "BreezeDark";
-              Name = "Breeze Dark";
-            };
-
-            "ColorEffects:Disabled" = {
-              Color = "56,56,56";
-              ColorAmount = 0;
-              ColorEffect = 0;
-              ContrastAmount = 0.65;
-              ContrastEffect = 1;
-              IntensityAmount = 0.1;
-              IntensityEffect = 2;
-            };
-
-            "ColorEffects:Inactive" = {
-              ChangeSelectionColor = true;
-              Color = "112,111,110";
-              ColorAmount = 0.025;
-              ColorEffect = 2;
-              ContrastAmount = 0.1;
-              ContrastEffect = 2;
-              Enable = false;
-              IntensityAmount = 0;
-              IntensityEffect = 0;
-            };
-
-            "Colors:Button" = breezeColors // {
-              BackgroundAlternate = "30,87,116";
-              BackgroundNormal = "49,54,59";
-            };
-
-            "Colors:Selection" = breezeColors // {
-              BackgroundAlternate = "30,87,116";
-              BackgroundNormal = "61,174,233";
-              ForegroundActive = "252,252,252";
-              ForegroundLink = "253,188,75";
-              ForegroundNegative = "176,55,69";
-              ForegroundNeutral = "198,92,0";
-              ForegroundPositive = "23,104,57";
-            };
-
-            "Colors:Tooltip" = breezeColors // {
-              BackgroundAlternate = "49,54,59";
-              BackgroundNormal = "49,54,59";
-            };
-
-            "Colors:View" = breezeColors // {
-              BackgroundAlternate = "35,38,41";
-              BackgroundNormal = "27,30,32";
-            };
-
-            "Colors:Window" = breezeColors // {
-              BackgroundAlternate = "49,54,59";
-              BackgroundNormal = "42,46,50";
-            };
-
-            Icons.Theme = "breeze-dark";
-
-            KDE = {
-              ColorScheme = "BreezeDark";
-              LookAndFeelPackage = "org.kde.breezedark.desktop";
-              widgetStyle = "Breeze";
-            };
-
-            WM = {
-              activeBackground = "49,54,59";
-              activeBlend = "252,252,252";
-              activeForeground = "252,252,252";
-              inactiveBackground = "42,46,50";
-              inactiveBlend = "161,169,177";
-              inactiveForeground = "161,169,177";
-            };
-          };
-      };
+      home.packages =
+        fontPackages pkgs
+        ++ (with pkgs; [
+          adwaita-icon-theme
+          hicolor-icon-theme
+        ]);
     };
 }

@@ -30,13 +30,8 @@ in
           enabled = config.stubbe.userFeatures.lysShell && config.stubbe.userFeatures.lysWm;
         in
         lib.mkIf enabled {
-          programs.lys-shell = {
-            enable = true;
-            systemd.enable = false;
-            portal.enable = true;
-          };
+          programs.lys-shell.enable = true;
           programs.lys-login = {
-            enable = true;
             lock.enable = true;
             greeter.settings =
               loginScreen pkgs.stubbe.withHash.mauve
