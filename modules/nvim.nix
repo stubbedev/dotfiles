@@ -131,7 +131,7 @@
                   superhtml # html
                   biome # css, json
                   shell-lsp
-                  phpantom_lsp
+                  tusk-php
                   taplo
                   terraform-ls
                   yayamlls

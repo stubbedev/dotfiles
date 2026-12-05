@@ -410,24 +410,6 @@
         "type": "github"
       }
     },
-    "flake-utils": {
-      "inputs": {
-        "systems": "systems_2"
-      },
-      "locked": {
-        "lastModified": 1731533236,
-        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "type": "github"
-      }
-    },
     "harness": {
       "inputs": {
         "devtools": "devtools",
@@ -921,28 +903,6 @@
         "type": "github"
       }
     },
-    "phpantom_lsp": {
-      "inputs": {
-        "flake-utils": "flake-utils",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796229539,
-        "narHash": "sha256-HXyf9LW+sF0I0bjLORDfAOVvL+C/i/5kNOPtJZVXL6s=",
-        "owner": "PHPantom-dev",
-        "repo": "phpantom_lsp",
-        "rev": "c839ffc12801e58242add7020b67b49974f9e763",
-        "type": "github"
-      },
-      "original": {
-        "owner": "PHPantom-dev",
-        "ref": "main",
-        "repo": "phpantom_lsp",
-        "type": "github"
-      }
-    },
     "pre-commit": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -982,12 +942,12 @@
         "nix-on-droid": "nix-on-droid",
         "nixpkgs": "nixpkgs_3",
         "phix": "phix",
-        "phpantom_lsp": "phpantom_lsp",
         "shell-lsp": "shell-lsp",
         "sops-nix": "sops-nix",
         "srv": "srv",
         "treeman": "treeman",
         "tridactyl-theme-src": "tridactyl-theme-src",
+        "tusk-php": "tusk-php",
         "wrappers": "wrappers",
         "xilo": "xilo",
         "yayamlls": "yayamlls",
@@ -1110,21 +1070,6 @@
         "type": "github"
       }
     },
-    "systems_2": {
-      "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
-      }
-    },
     "treeman": {
       "inputs": {
         "devtools": "devtools_6",
@@ -1161,6 +1106,18 @@
         "owner": "devnullvoid",
         "repo": "tridactyl",
         "type": "github"
+      }
+    },
+    "tusk-php": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-ocw7g1rlb69IQJ6B5gS3Wg4HspTBkwSdZowzU+cf3fo=",
+        "type": "file",
+        "url": "https://github.com/Tusk-PHP/lsp/releases/download/0.18.0/tusk-php-linux-amd64"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/Tusk-PHP/lsp/releases/download/0.18.0/tusk-php-linux-amd64"
       }
     },
     "wrappers": {

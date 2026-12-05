@@ -37,8 +37,12 @@ _: {
           languages.vue = "vue";
         };
 
-        phpantom = {
-          command = lib.getExe' pkgs.phpantom_lsp "phpantom_lsp";
+        tusk-php = {
+          command = lib.getExe pkgs.tusk-php;
+          args = [
+            "--transport"
+            "stdio"
+          ];
           languages.php = "php";
         };
 

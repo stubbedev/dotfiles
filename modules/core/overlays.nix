@@ -30,7 +30,6 @@ in
     ]
     // fromInputs [
       "shell-lsp"
-      "phpantom_lsp"
       "srv"
       "claude-code"
       "xilo"
@@ -73,6 +72,20 @@ in
             }
             ''
               install -Dm555 ${inputs.yayamlls}/yayamlls $out/bin/yayamlls
+            '';
+      };
+
+      tusk-php = final: _prev: {
+        tusk-php =
+          final.runCommand "tusk-php"
+            {
+              meta = {
+                mainProgram = "tusk-php";
+                platforms = [ "x86_64-linux" ];
+              };
+            }
+            ''
+              install -Dm555 ${inputs.tusk-php} $out/bin/tusk-php
             '';
       };
 
