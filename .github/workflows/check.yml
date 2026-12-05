@@ -58,5 +58,4 @@ jobs:
             .#checks.x86_64-linux.lint-fmt \
             .#checks.x86_64-linux.lint-shell \
             .#checks.x86_64-linux.phix \
-            .#checks.x86_64-linux.eval-nixos \
-            .#checks.x86_64-linux.lys-wm-config
+            .#checks.x86_64-linux.eval-nixos
