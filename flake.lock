@@ -1111,13 +1111,17 @@
     "tusk-php": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-ocw7g1rlb69IQJ6B5gS3Wg4HspTBkwSdZowzU+cf3fo=",
-        "type": "file",
-        "url": "https://github.com/Tusk-PHP/lsp/releases/download/0.18.0/tusk-php-linux-amd64"
+        "lastModified": 1796258966,
+        "narHash": "sha256-r5q7gr8ceYToDxGabXRvMJxDuT08oH3COmUDTGwORmY=",
+        "owner": "Tusk-PHP",
+        "repo": "lsp",
+        "rev": "bd65485593abea6fb02a9caf32952f6aca21dcbf",
+        "type": "github"
       },
       "original": {
-        "type": "file",
-        "url": "https://github.com/Tusk-PHP/lsp/releases/download/0.18.0/tusk-php-linux-amd64"
+        "owner": "Tusk-PHP",
+        "repo": "lsp",
+        "type": "github"
       }
     },
     "wrappers": {

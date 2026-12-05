@@ -32,6 +32,10 @@
       url = "github:stubbedev/shell-lsp";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tusk-php = {
+      url = "github:Tusk-PHP/lsp";
+      flake = false;
+    };
     phix = {
       url = "github:stubbedev/phix";
       inputs = {
@@ -110,11 +114,6 @@
     yayamlls = {
       url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_linux_amd64.tar.gz";
       type = "tarball";
-      flake = false;
-    };
-    tusk-php = {
-      url = "https://github.com/Tusk-PHP/lsp/releases/download/0.18.0/tusk-php-linux-amd64";
-      type = "file";
       flake = false;
     };
 

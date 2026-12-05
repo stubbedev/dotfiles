@@ -76,17 +76,21 @@ in
       };
 
       tusk-php = final: _prev: {
-        tusk-php =
-          final.runCommand "tusk-php"
-            {
-              meta = {
-                mainProgram = "tusk-php";
-                platforms = [ "x86_64-linux" ];
-              };
-            }
-            ''
-              install -Dm555 ${inputs.tusk-php} $out/bin/tusk-php
-            '';
+        tusk-php = final.buildGoModule {
+          pname = "tusk-php";
+          version = "0-unstable-${inputs.tusk-php.shortRev}";
+          src = inputs.tusk-php;
+          vendorHash = "sha256-2tmC7aPoJIUrN7CNWusSwoLiyfdTp5t+wliS8kPvq2c=";
+          subPackages = [ "cmd/tusk-php" ];
+          env.CGO_ENABLED = 0;
+          ldflags = [
+            "-s"
+            "-w"
+            "-X main.version=${inputs.tusk-php.shortRev}"
+          ];
+          doCheck = false;
+          meta.mainProgram = "tusk-php";
+        };
       };
 
       # tela-circle-icon-theme 2026-07-07 ships three symlinks to icons
