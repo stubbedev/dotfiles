@@ -42,6 +42,15 @@ in
         enable = true;
         daemon.settings = daemonSettings;
         extraPackages = [ pkgs.openssh ];
+        autoPrune = {
+          enable = true;
+          flags = [
+            "--all"
+            "--filter"
+            "until=168h"
+          ];
+          randomizedDelaySec = "1h";
+        };
       };
 
       virtualisation.oci-containers = {
@@ -78,24 +87,5 @@ in
         pkgs.docker-compose
         pkgs.lazydocker
       ];
-
-      systemd.user = lib.mkIf config.features.docker {
-        services.docker-image-prune = {
-          Unit.Description = "Remove Docker images no container uses that are over a week old";
-          Service = {
-            Type = "oneshot";
-            ExecStart = "${lib.getExe pkgs.docker} image prune --all --force --filter until=168h";
-          };
-        };
-        timers.docker-image-prune = {
-          Unit.Description = "Weekly removal of unused Docker images";
-          Timer = {
-            OnCalendar = "weekly";
-            Persistent = true;
-            RandomizedDelaySec = "1h";
-          };
-          Install.WantedBy = [ "timers.target" ];
-        };
-      };
     };
 }

@@ -11,14 +11,6 @@ _: {
 
       onAndroid = config.host.platform == "android";
 
-      shellLspPlugin = pkgs.linkFarm "claude-shell-lsp-plugin" {
-        ".claude-plugin/plugin.json" = pkgs.stubbe.gen.json "plugin.json" {
-          name = "shell-lsp";
-          description = "shell-lsp diagnostics for shell scripts, Makefiles, justfiles, Dockerfiles and Nix";
-        };
-        ".lsp.json" = pkgs.stubbe.gen.json "lsp.json" config.stubbe.lsp.clients.claude;
-      };
-
       desktopNotify = pkgs.stubbe.bashApp {
         name = "claude-desktop-notify";
         runtimeInputs = with pkgs; [
@@ -35,26 +27,10 @@ _: {
       };
     in
     lib.mkIf config.features.claudeCode {
-      home.packages = [
-        (pkgs.stubbe.wrapPackage {
-          pkg = pkgs.claude-code;
-          flags = [
-            "--dangerously-skip-permissions"
-          ]
-          ++ lib.optionals config.features.development [
-            "--plugin-dir"
-            "${shellLspPlugin}"
-          ];
-          env = {
-            CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT = "1";
-            CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT = "1";
-          };
-        })
-      ]
       # cship is a rustPlatform.buildRustPackage over its own source, so on the
       # phone it drags rustc and cargo into the activation graph and compiles
       # the status line on the device. The TUI there has no room for one.
-      ++ lib.optional (!onAndroid) pkgs.cship;
+      home.packages = lib.optional (!onAndroid) pkgs.cship;
 
       xdg.configFile."cship.toml" = lib.mkIf (!onAndroid) {
         source = pkgs.stubbe.gen.toml "cship.toml" {
@@ -93,56 +69,58 @@ _: {
         )
       );
 
-      stubbe.setup.claudeCode.script = ''
-        ${pkgs.stubbe.setup.jsonWrite {
-          name = "claude-settings";
-          target = "${config.home.homeDirectory}/.claude/settings.json";
-          value = {
-            # Retention sweep for ~/.claude/{projects,tasks,shell-snapshots,
-            # backups}. Default is 30 days; 14 keeps ~/.claude/projects (500 MB
-            # over 400+ transcripts) in check. Deliberately unconditional — an
-            # older session is not worth keeping even if it was /rename'd.
-            cleanupPeriodDays = 14;
-            tui = "fullscreen";
-            editorMode = "vi";
-            theme = "auto";
-            attribution = false;
-            inherit model;
-            modelSettings.${model}.effortLevel = "medium";
-            switchModelsOnFlag = false;
-            agentPushNotifEnabled = true;
-            permissions.defaultMode = "bypassPermissions";
-            skipDangerousModePermissionPrompt = true;
-          }
-          // lib.optionalAttrs config.features.desktop {
-            hooks.Notification = [
-              {
-                hooks = [
-                  {
-                    type = "command";
-                    command = lib.getExe desktopNotify;
-                  }
-                ];
-              }
-            ];
-          }
-          // lib.optionalAttrs (!onAndroid) {
-            statusLine = {
-              type = "command";
-              command = "cship";
-              refreshInterval = 5;
-            };
-          };
-        }}
+      programs.mcp.enable = true;
 
-        ${pkgs.stubbe.setup.jsonSet {
-          name = "claude-config-mcp";
-          target = "${config.home.homeDirectory}/.claude.json";
-          key = "mcpServers";
-          # Authoritative: the managed set fully owns .mcpServers, so dropped
-          # entries disappear instead of lingering.
-          value = config.stubbe.mcpServers;
-        }}
-      '';
+      programs.claude-code = {
+        enable = true;
+        package = pkgs.stubbe.wrapPackage {
+          pkg = pkgs.claude-code;
+          env = {
+            CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT = "1";
+            CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT = "1";
+          };
+        };
+        enableMcpIntegration = true;
+        lspServers = lib.mkIf config.features.development config.stubbe.lsp.clients.claude;
+        # Claude Code writes settings.json itself (in-app toggles, plugins), so
+        # ours are merged into the live file rather than linked from the store.
+        mutableSettings = true;
+        settings = {
+          # Retention sweep for ~/.claude/{projects,tasks,shell-snapshots,
+          # backups}. Default is 30 days; 14 keeps ~/.claude/projects (500 MB
+          # over 400+ transcripts) in check. Deliberately unconditional — an
+          # older session is not worth keeping even if it was /rename'd.
+          cleanupPeriodDays = 14;
+          tui = "fullscreen";
+          editorMode = "vi";
+          theme = "auto";
+          attribution = false;
+          inherit model;
+          modelSettings.${model}.effortLevel = "medium";
+          switchModelsOnFlag = false;
+          agentPushNotifEnabled = true;
+          permissions.defaultMode = "bypassPermissions";
+          skipDangerousModePermissionPrompt = true;
+        }
+        // lib.optionalAttrs config.features.desktop {
+          hooks.Notification = [
+            {
+              hooks = [
+                {
+                  type = "command";
+                  command = lib.getExe desktopNotify;
+                }
+              ];
+            }
+          ];
+        }
+        // lib.optionalAttrs (!onAndroid) {
+          statusLine = {
+            type = "command";
+            command = "cship";
+            refreshInterval = 5;
+          };
+        };
+      };
     };
 }

@@ -11,31 +11,16 @@
       treemanPkgs = inputs.treeman.packages.${pkgs.stdenv.hostPlatform.system};
     in
     lib.mkIf config.features.treeman {
-      home.packages = [
-        treemanPkgs.treeman
-        treemanPkgs.treemand
-      ];
+      home.packages = [ treemanPkgs.treeman ];
 
       stubbe.zshCompletions._treeman = "${lib.getExe' treemanPkgs.treeman "treeman"} completion zsh";
 
       xdg.configFile."treeman/config.yaml" = {
         source = pkgs.stubbe.gen.yaml "treeman-config.yaml" {
-          notifications = {
-            enabled = true;
-            events = [
-              "stable"
-              "failed"
-            ];
-          };
-
+          notifications.enabled = true;
           snapshots.cap_per_repo = 50;
-
-          auto_fetch = {
-            enabled = true;
-            interval_minutes = 30;
-          };
+          auto_fetch.interval_minutes = 30;
         };
-        force = true;
       };
 
       systemd.user.services.treemand = {
@@ -43,7 +28,7 @@
         Install.WantedBy = [ "default.target" ];
         Service = {
           Type = "simple";
-          ExecStart = "${lib.getExe' treemanPkgs.treemand "treemand"}";
+          ExecStart = "${lib.getExe' treemanPkgs.treeman "treemand"}";
           Restart = "on-failure";
           RestartSec = 2;
         };

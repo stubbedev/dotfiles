@@ -125,28 +125,6 @@ _: {
           SELECTED_PATH="$(all_results | awk '!index(tolower($0), "go/pkg")' | fzf --no-multi --query="$*")"
           echo "$SELECTED_PATH"
         '';
-        "tmux-claude" = ''
-          inline=0
-          if [[ "$1" == "--inline" ]]; then
-            inline=1
-            shift
-          fi
-
-          if [[ -z "$TMUX" || $inline -eq 1 ]]; then
-            claude --dangerously-skip-permissions "$@"
-          else
-            tmux renamew "claude"
-            exec claude --dangerously-skip-permissions "$@"
-          fi
-        '';
-        "tmux-harness" = ''
-          if [[ -z "$TMUX" ]]; then
-            harness "$@"
-          else
-            tmux renamew "harness"
-            exec harness "$@"
-          fi
-        '';
         "tmux-lazy-docker" = ''
           exec lazydocker
         '';
@@ -173,8 +151,6 @@ _: {
       };
 
       toolFeature = {
-        "tmux-claude" = config.features.claudeCode;
-        "tmux-harness" = config.features.harness;
         "tmux-lazy-docker" = config.features.docker;
         "tmux-system-monitor" = config.features.desktop;
       };

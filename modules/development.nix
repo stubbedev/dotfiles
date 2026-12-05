@@ -26,7 +26,6 @@
         home.sessionVariables.NODE_EXTRA_CA_CERTS = nodeCaBundle;
 
         home.file.".prettierrc.json".source = pkgs.stubbe.gen.json "prettierrc.json" {
-          printWidth = 80;
           useTabs = true;
           singleQuote = true;
           overrides = [
@@ -35,10 +34,7 @@
                 "*.md"
                 "*.mdx"
               ];
-              options = {
-                proseWrap = "always";
-                printWidth = 80;
-              };
+              options.proseWrap = "always";
             }
           ];
         };
@@ -131,7 +127,7 @@
 
         systemd.user = {
           services.dev-cleanup = {
-            Unit.Description = "Prune dev build artifacts (cargo targets, docker cache/volumes)";
+            Unit.Description = "Prune dev build artifacts (cargo targets, docker volumes)";
             Service = {
               Type = "oneshot";
               ExecStart = pkgs.stubbe.shellScript "dev-cleanup" ''
@@ -151,12 +147,7 @@
 
                 ${lib.optionalString config.features.docker ''
                   docker="${lib.getExe pkgs.docker}"
-                  "$docker" builder prune -f >/dev/null
-                  "$docker" image prune -f >/dev/null
-
-                  "$docker" volume ls -f dangling=true -q \
-                    | "$grep" -E '^[0-9a-f]{64}$' \
-                    | while IFS= read -r v; do "$docker" volume rm "$v" >/dev/null; done
+                  "$docker" volume prune -f >/dev/null
 
                   "$docker" volume ls -q | "$grep" -E '^buildx_buildkit_.*_state$' \
                     | while IFS= read -r v; do

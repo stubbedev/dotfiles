@@ -420,16 +420,23 @@ _: {
           after the grouping.
         - **Report.** One repository, so no per-repository breakdown.
       '';
-      agentSkillEnabled = config.features.claudeCode || config.features.harness;
+      skills = {
+        issues = issuesSkill;
+        all-issues = allIssuesSkill;
+      };
     in
     lib.mkMerge [
       (lib.mkIf config.features.claudeCode {
-        home.file.".claude/CLAUDE.md".text = rules + "\n@~/.claude/local.md\n";
+        programs.claude-code = {
+          context = rules + "\n@~/.claude/local.md\n";
+          inherit skills;
+        };
       })
       (lib.mkIf config.features.harness { xdg.configFile."AGENTS.md".text = rules; })
-      (lib.mkIf agentSkillEnabled {
-        home.file.".claude/skills/issues/SKILL.md".text = issuesSkill;
-        home.file.".claude/skills/all-issues/SKILL.md".text = allIssuesSkill;
+      (lib.mkIf (config.features.harness && !config.features.claudeCode) {
+        home.file = lib.mapAttrs' (
+          name: text: lib.nameValuePair ".claude/skills/${name}/SKILL.md" { inherit text; }
+        ) skills;
       })
     ];
 }

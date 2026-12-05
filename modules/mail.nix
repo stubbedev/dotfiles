@@ -10,8 +10,7 @@
     let
       emailEngine = inputs.email-nvim.packages.${pkgs.stdenv.hostPlatform.system}.email-engine;
 
-      maildirBase = ".local/share/mail";
-      maildir = "${config.home.homeDirectory}/${maildirBase}";
+      maildir = config.accounts.email.maildirBasePath;
       realName = "Alexander Bugge Stage";
 
       accountNames = [
@@ -25,10 +24,16 @@
 
       inInbox = lib.concatMapStringsSep " or " (account: "folder:${account}/INBOX") accountNames;
 
-      # Not a notmuch post-new hook: that hook dir lives inside .notmuch/, which
-      # notmuch creates itself and home-manager will not symlink into, so the
-      # tagging runs here after `notmuch new`. path: globs, not folder: regex:
-      # regex delimiters cannot contain spaces, which breaks on `[Gmail]/All Mail`.
+      # path: globs, not folder: regex: regex delimiters cannot contain spaces,
+      # which breaks on `[Gmail]/All Mail`.
+      tagNew = ''
+        ${lib.concatMapStrings (account: ''
+          notmuch tag +${account} -- 'path:${account}/** and not tag:${account}'
+        '') accountNames}
+        notmuch tag +inbox -- '(${inInbox}) and not tag:inbox'
+        notmuch tag -inbox -- 'tag:inbox and not (${inInbox})'
+      '';
+
       mailSync = pkgs.stubbe.bashApp {
         name = "mail-sync";
         runtimeInputs = with pkgs; [
@@ -62,12 +67,6 @@
           done
 
           notmuch new --quiet
-
-          ${lib.concatMapStrings (account: ''
-            notmuch tag +${account} -- 'path:${account}/** and not tag:${account}'
-          '') accountNames}
-          notmuch tag +inbox -- '(${inInbox}) and not tag:inbox'
-          notmuch tag -inbox -- 'tag:inbox and not (${inInbox})'
 
           if [ ''${#failed[@]} -gt 0 ]; then
             echo "mail-sync: failed channels: ''${failed[*]}" >&2
@@ -199,7 +198,7 @@
       # relies on. Side effects outside mail: home-manager's git module renders
       # a sendemail section per smtp account.
       accounts.email = {
-        maildirBasePath = maildirBase;
+        maildirBasePath = ".local/share/mail";
 
         accounts = {
           kontainer = {
@@ -251,8 +250,8 @@
           };
           gmail = {
             address = "alexander.bugge.stage@gmail.com";
+            flavor = "gmail.com";
             inherit realName;
-            userName = "alexander.bugge.stage@gmail.com";
             passwordCommand = passwordCommand "gmail";
             imapnotify = {
               enable = true;
@@ -265,15 +264,7 @@
               drafts = "[Gmail]/Drafts";
               trash = "[Gmail]/Bin";
             };
-            imap = {
-              host = "imap.gmail.com";
-              port = 993;
-            };
-            smtp = {
-              host = "smtp.gmail.com";
-              port = 587;
-              tls.useStartTls = true;
-            };
+            smtp.tls.useStartTls = true;
             mbsync = {
               enable = true;
               create = "both";
@@ -346,8 +337,7 @@
       programs.mbsync.enable = true;
       services.imapnotify.enable = true;
 
-      stubbe.mcpServers.email = {
-        type = "stdio";
+      programs.mcp.servers.email = {
         command = lib.getExe emailEngine;
         args = [ "mcp" ];
       };
@@ -357,6 +347,7 @@
       # .mbsyncstate (added by the mbsync module) match the old config.
       programs.notmuch = {
         enable = true;
+        hooks.postNew = tagNew;
 
         # Pinned (they are also notmuch's own defaults) because the read-marking
         # contract leans on them: email.nvim strips the unread tag on open,
