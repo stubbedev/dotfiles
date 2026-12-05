@@ -130,7 +130,6 @@
             options = "grp:toggle";
           };
           touchpad = {
-            accel_profile = "flat";
             tap = true;
             drag_lock = true;
             natural_scroll = false;
