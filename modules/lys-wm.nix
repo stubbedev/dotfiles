@@ -24,15 +24,6 @@
       ...
     }:
     let
-      wireplumberHotplug = pkgs.stubbe.bashApp {
-        name = "wireplumber-hotplug";
-        runtimeInputs = with pkgs; [
-          coreutils
-          systemd
-        ];
-        text = builtins.readFile ../src/lys-wm/scripts/wireplumber.hotplug.sh;
-      };
-
       bind = chord: action: { inherit chord action; };
       exec = command: "exec ${command}";
       locked = chord: action: bind chord action // { flags = [ "locked" ]; };
@@ -220,8 +211,6 @@
           }
         ];
       };
-
-      sessionTarget = [ config.wayland.systemd.target ];
     in
     {
       imports = [ inputs.lys.homeModules.lys-wm ];
@@ -239,25 +228,6 @@
         };
 
         wayland.systemd.target = "lys-wm-session.target";
-
-        systemd.user.services = {
-          wireplumber-hotplug = {
-            Unit = {
-              Description = "Restart WirePlumber when a display is plugged in, for its HDMI and DisplayPort audio";
-              After = sessionTarget;
-              PartOf = sessionTarget;
-            };
-            Install.WantedBy = sessionTarget;
-            Service = {
-              Type = "simple";
-              ExecStart = lib.getExe wireplumberHotplug;
-              Restart = "on-failure";
-              RestartSec = "2s";
-            };
-          };
-
-        };
-
       };
     };
 }
