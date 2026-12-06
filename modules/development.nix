@@ -14,6 +14,7 @@
     let
       nodeCaBundle = "${config.xdg.cacheHome}/node/extra-ca.pem";
       buildCacheCapGiB = 20;
+      buildCacheCapBytes = toString (buildCacheCapGiB * 1024 * 1024 * 1024);
     in
     {
       imports = [ inputs.direnv-instant.homeModules.direnv-instant ];
@@ -160,7 +161,7 @@
                   # shellcheck disable=SC2016
                   "$find" "$gocache" -type f -name '*-[ad]' -printf '%T@ %s %p\0' \
                     | sort -z -rn \
-                    | "$awk" -v RS='\0' -v ORS='\0' -v cap=${toString (buildCacheCapGiB * 1024 * 1024 * 1024)} \
+                    | "$awk" -v RS='\0' -v ORS='\0' -v cap=${buildCacheCapBytes} \
                         '{ total += $2 } total > cap { sub(/^[^ ]+ [^ ]+ /, ""); print }' \
                     | "$xargs" -0 -r rm -f
                 fi
@@ -172,7 +173,7 @@
 
                   # shellcheck disable=SC2016
                   "$docker" system df -v --format '{{json .Volumes}}' \
-                    | ${lib.getExe pkgs.jq} -r --argjson cap ${toString (buildCacheCapGiB * 1024 * 1024 * 1024)} '
+                    | ${lib.getExe pkgs.jq} -r --argjson cap ${buildCacheCapBytes} '
                         def bytes: capture("^(?<n>[0-9.]+)(?<u>[kMGT]?B)$")
                           | (.n | tonumber) * {"B": 1, "kB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12}[.u];
                         .[]
