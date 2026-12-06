@@ -1,21 +1,4 @@
-{ inputs, ... }:
-{
-  flake.modules.nixos.lysWm =
-    {
-      config,
-      lib,
-      ...
-    }:
-    {
-      imports = [ inputs.lys.nixosModules.lys-wm ];
-
-      config = lib.mkIf config.stubbe.userFeatures.lysWm {
-        programs.lys-wm.enable = true;
-
-        programs.lys-login.greeter.enable = true;
-      };
-    };
-
+_: {
   flake.modules.homeManager.lysWm =
     {
       config,
@@ -212,22 +195,9 @@
         ];
       };
     in
-    {
-      imports = [ inputs.lys.homeModules.lys-wm ];
+    lib.mkIf config.features.lys {
+      programs.lys-wm.settings = settings;
 
-      config = lib.mkIf config.features.lysWm {
-        programs.lys-wm = {
-          enable = true;
-          inherit settings;
-        };
-
-        home.packages = [ pkgs.wl-clipboard ];
-
-        home.file.".profile" = lib.mkIf (config.host.platform == "nixos") {
-          text = ". ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh\n";
-        };
-
-        wayland.systemd.target = "lys-wm-session.target";
-      };
+      home.packages = [ pkgs.wl-clipboard ];
     };
 }

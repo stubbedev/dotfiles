@@ -31,12 +31,8 @@ let
       description = "Inbound ssh: authorize the machine's own ssh key, and on the phone run an unprivileged sshd on its lanHosts port. services.openssh itself stays unconditional on NixOS so the installer ISO keeps its remote-debug path.";
       profiles = everywhere;
     };
-    lysWm = {
-      description = "The lys-wm compositor, its session, and login (the lys-login display manager).";
-      profiles = workstation;
-    };
-    lysShell = {
-      description = "The lys-shell desktop shell — bar, notifications, OSD, wallpaper, lock, portal. The default and only shell; disabling leaves no bar.";
+    lys = {
+      description = "The lys desktop: the lys-wm compositor and its session, the lys-shell bar, the lys-login display manager and lock, the settings app, files, viewer, polkit agent, Secret Service, power policy and boot splash.";
       profiles = workstation;
     };
     theming = {

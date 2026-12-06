@@ -1,14 +1,7 @@
-{ inputs, ... }:
-{
+_: {
   flake.modules.nixos.security =
+    { pkgs, ... }:
     {
-      config,
-      pkgs,
-      ...
-    }:
-    {
-      imports = [ inputs.lys.nixosModules.lys-secrets ];
-
       security.sudo = {
         execWheelOnly = true;
 
@@ -16,8 +9,6 @@
           Defaults pwfeedback,lecture=never
         '';
       };
-
-      services.lys-secrets.enable = config.stubbe.userFeatures.desktop;
 
       programs.gnupg.agent = {
         enable = true;

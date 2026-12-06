@@ -1,4 +1,4 @@
-{ inputs, ... }:
+_:
 let
   loginScreen = accent: wallpaper: {
     styling.palette.primary = accent;
@@ -18,26 +18,10 @@ in
       pkgs,
       ...
     }:
-    {
-      # Nesting this in lib.mkIf makes the upstream modules and their options vanish.
-      imports = [
-        inputs.lys.nixosModules.lys-shell
-        inputs.lys.nixosModules.lys-login
-      ];
-
-      config =
-        let
-          enabled = config.stubbe.userFeatures.lysShell && config.stubbe.userFeatures.lysWm;
-        in
-        lib.mkIf enabled {
-          programs.lys-shell.enable = true;
-          programs.lys-login = {
-            lock.enable = true;
-            greeter.settings =
-              loginScreen pkgs.stubbe.withHash.mauve
-                config.home-manager.users.${config.host.primaryUser}.stubbe.paths.wallpaper;
-          };
-        };
+    lib.mkIf config.stubbe.userFeatures.lys {
+      programs.lys-login.greeter.settings =
+        loginScreen pkgs.stubbe.withHash.mauve
+          config.home-manager.users.${config.host.primaryUser}.stubbe.paths.wallpaper;
     };
 
   flake.modules.homeManager.lysShell =
@@ -48,8 +32,6 @@ in
       ...
     }:
     let
-      enabled = config.features.lysShell && config.features.lysWm;
-
       accent = pkgs.stubbe.withHash.mauve;
 
       loginScreenSettings = loginScreen accent config.stubbe.paths.wallpaper;
@@ -78,129 +60,116 @@ in
             )
           );
     in
-    {
-      imports = [
-        inputs.lys.homeModules.lys-shell
-        inputs.lys.homeModules.lys-polkit
-      ];
+    lib.mkIf config.features.lys {
+      programs.lys-shell.settings = lib.recursiveUpdate loginScreenSettings {
+        idle.suspend-action = config.host.sleepVerb;
 
-      config = lib.mkIf enabled {
-        services.lys-polkit.enable = true;
+        bar = {
+          inset-edge = "0px";
+          inset-ends = "0px";
+          rounding = "none";
+          border-location = "none";
+          padding = "2px";
+          padding-ends = "4px";
+          group-spacing = "2px";
 
-        programs.lys-shell = {
-          enable = true;
-          systemd.target = config.wayland.systemd.target;
-          settings = lib.recursiveUpdate loginScreenSettings {
-            idle.suspend-action = config.host.sleepVerb;
-
-            bar = {
-              inset-edge = "0px";
-              inset-ends = "0px";
-              rounding = "none";
-              border-location = "none";
-              padding = "2px";
-              padding-ends = "4px";
-              group-spacing = "2px";
-
-              layout = [
-                {
-                  monitor = "*";
-                  left = [
-                    "workspaces"
-                    "keybind-mode"
-                  ];
-                  center = [
-                    "clock"
-                    "mail"
-                    "idle-inhibit"
-                  ];
-                  right = [
-                    "keyboard-input"
-                    "recorder"
-                    "audio"
-                    "brightness"
-                  ]
-                  ++ lib.optional config.host.battery "battery"
-                  ++ [
-                    "network"
-                    "bluetooth"
-                    "nightlight"
-                    "power-profiles"
-                    "systray"
-                    "notifications"
-                    "power"
-                    "treeman"
-                  ];
-                }
+          layout = [
+            {
+              monitor = "*";
+              left = [
+                "workspaces"
+                "keybind-mode"
               ];
-            };
+              center = [
+                "clock"
+                "mail"
+                "idle-inhibit"
+              ];
+              right = [
+                "keyboard-input"
+                "recorder"
+                "audio"
+                "brightness"
+              ]
+              ++ lib.optional config.host.battery "battery"
+              ++ [
+                "network"
+                "bluetooth"
+                "nightlight"
+                "power-profiles"
+                "systray"
+                "notifications"
+                "power"
+                "treeman"
+              ];
+            }
+          ];
+        };
 
-            share-picker.default-page = "outputs";
+        share-picker.default-page = "outputs";
 
-            launcher = {
-              inherit (config.stubbe.paths) terminal;
-              matching = "fuzzy";
-              sort = true;
-              sorting-method = "fzf";
-              drun = {
-                match-fields = [
-                  "name"
-                  "generic"
-                  "keywords"
-                ];
-                show-actions = true;
-              };
-            };
+        launcher = {
+          inherit (config.stubbe.paths) terminal;
+          matching = "fuzzy";
+          sort = true;
+          sorting-method = "fzf";
+          drun = {
+            match-fields = [
+              "name"
+              "generic"
+              "keywords"
+            ];
+            show-actions = true;
+          };
+        };
 
-            wallpaper = { inherit (config.stubbe.paths) wallpaper; };
+        wallpaper = { inherit (config.stubbe.paths) wallpaper; };
 
-            modules = {
-              clock.format = "%Y-%m-%d %H:%M";
+        modules = {
+          clock.format = "%Y-%m-%d %H:%M";
 
-              keyboard-input.layout-alias-map = {
-                "English (US)" = "EN";
-                "Danish" = "DA";
-                "Spanish" = "ES";
-                "Spanish (Spain)" = "ES";
-              };
+          keyboard-input.layout-alias-map = {
+            "English (US)" = "EN";
+            "Danish" = "DA";
+            "Spanish" = "ES";
+            "Spanish (Spain)" = "ES";
+          };
 
-              notifications.label = "never";
+          notifications.label = "never";
 
-              bluetooth.label = "never";
+          bluetooth.label = "never";
 
-              audio.right-click = "lys-shell audio input-mute";
+          audio.right-click = "lys-shell audio input-mute";
 
-              weather = {
-                location = home;
-                units = "metric";
-              };
+          weather = {
+            location = home;
+            units = "metric";
+          };
 
-              recorder = {
-                label-show = false;
-                microphone = true;
-                microphone-device = "alsa_input.usb-Creative_Technology_Ltd_Creative_Live__Cam_Sync_4K_SN0001-02.analog-stereo";
-                webcam-device = "/dev/video0";
-              };
+          recorder = {
+            label-show = false;
+            microphone = true;
+            microphone-device = "alsa_input.usb-Creative_Technology_Ltd_Creative_Live__Cam_Sync_4K_SN0001-02.analog-stereo";
+            webcam-device = "/dev/video0";
+          };
 
-              mail = {
-                notify = true;
-                notify-click = "mail-open thread:{{ thread }}";
-                middle-click = "mail-open";
-                accounts = mailAccounts;
-              };
+          mail = {
+            notify = true;
+            notify-click = "mail-open thread:{{ thread }}";
+            middle-click = "mail-open";
+            accounts = mailAccounts;
+          };
 
-              nightlight = {
-                temperature = 4500;
-                auto-schedule = true;
-                location = home;
-                label-show = false;
-              };
+          nightlight = {
+            temperature = 4500;
+            auto-schedule = true;
+            location = home;
+            label-show = false;
+          };
 
-              keybind-mode = {
-                auto-hide = true;
-                label-show = false;
-              };
-            };
+          keybind-mode = {
+            auto-hide = true;
+            label-show = false;
           };
         };
       };

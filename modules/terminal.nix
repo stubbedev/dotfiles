@@ -107,7 +107,7 @@ _: {
         };
       };
 
-      xdg.configFile = lib.mkIf config.features.lysWm {
+      xdg.configFile = lib.mkIf config.features.lys {
         "systemd/user/${config.wayland.systemd.target}.wants/${unit}".source =
           config.xdg.configFile."systemd/user/${unit}".source;
         "systemd/user/${unit}.d/session.conf".text = ''

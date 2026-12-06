@@ -37,8 +37,6 @@ in
       ...
     }:
     {
-      imports = [ inputs.lys.nixosModules.lys-power ];
-
       services.intel-lpmd.enable = config.host.battery;
 
       systemd.services.intel_lpmd.serviceConfig.ExecCondition = lib.mkIf config.host.battery (
@@ -64,8 +62,6 @@ in
       systemd.sleep.settings.Sleep = lib.mkIf (config.host.sleepVerb == "suspend-then-hibernate") {
         HibernateDelaySec = "1h";
       };
-
-      services.lys-power.enable = true;
     };
 
   flake.modules.homeManager.power =

@@ -70,14 +70,13 @@
             "/var/lib/NetworkManager"
             "/var/lib/bluetooth"
             "/var/lib/upower"
-            "/var/lib/lys-power"
             "/var/lib/fwupd"
             {
               directory = "/var/lib/private";
               mode = "0700";
             }
           ]
-          ++ lib.optional config.programs.lys-login.greeter.enable "/var/lib/lys-greeter"
+          ++ config.programs.lys.persistence
           ++ lib.optional config.host.secureBoot config.boot.lanzaboote.pkiBundle
           ++ lib.optional config.services.hardware.bolt.enable "/var/lib/boltd"
           ++ lib.optional config.services.fprintd.enable "/var/lib/fprint"
