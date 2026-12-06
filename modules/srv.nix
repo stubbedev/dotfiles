@@ -3,7 +3,7 @@
 # `srv doctor` verifies); this module ships what makes a machine's srv
 # reproducible: the shared CA (committed cert, sops-held key), the proxies
 # and redirects below, reconciled on every switch, and on NixOS the
-# systemd-resolved drop-in srv would otherwise sudo-write into /etc.
+# systemd-resolved DNS delegate srv would otherwise sudo-write into /etc.
 {
   config,
   lib,
@@ -93,12 +93,31 @@ let
         )
       );
     in
-    ''
-      [Resolve]
-      DNS=127.0.0.1:15353
-      Domains=${lib.concatMapStringsSep " " (domain: "~${domain}") (routingTLDs ++ domains)}
-      DNSStubListener=yes
-    '';
+    {
+      # A delegate, not a global DNS=: resolved sends every lookup to its
+      # global servers alongside the links' own, so a global srv sat on the
+      # default route of the whole machine, and a network hiccup in its
+      # forwarding failed unrelated lookups and made resolved distrust srv for
+      # its own domains. DefaultRoute=no keeps srv to exactly these domains.
+      delegate = ''
+        [Delegate]
+        DNS=${srvResolver}
+        Domains=${lib.concatMapStringsSep " " (domain: "~${domain}") (routingTLDs ++ domains)}
+        DefaultRoute=no
+      '';
+      # Kept explicit so a stray DNSStubListener=no (Laravel Valet leaves one
+      # behind) cannot make /etc/resolv.conf bypass resolved.
+      dropIn = ''
+        [Resolve]
+        DNSStubListener=yes
+      '';
+    };
+
+  # srv's embedded DNS server, as resolved's DNS= syntax names it.
+  srvResolver = "127.0.0.1:15353";
+
+  # The first systemd whose resolved reads dns-delegate.d.
+  delegateMinSystemd = "258";
 in
 {
   flake.modules.nixos.srv =
@@ -113,12 +132,27 @@ in
       # pinned to the same file, leaving `srv install` to mint only leaves.
       security.pki.certificateFiles = [ ../certs/mkcert-rootCA.pem ];
 
-      # srv's DNS registers via a systemd-resolved drop-in; lookups must reach
-      # resolved's stub (127.0.0.53), so NM may not bypass it.
+      # srv's DNS registers as a systemd-resolved DNS delegate; lookups must
+      # reach resolved's stub (127.0.0.53), so NM may not bypass it.
       services.resolved.enable = true;
 
-      environment.etc."systemd/resolved.conf.d/srv-local.conf".text = routing;
-      systemd.services.systemd-resolved.restartTriggers = [ routing ];
+      assertions = [
+        {
+          assertion = lib.versionAtLeast config.systemd.package.version delegateMinSystemd;
+          message = "srv routes its domains through a systemd-resolved DNS delegate, which needs systemd >= ${delegateMinSystemd} (have ${config.systemd.package.version})";
+        }
+      ];
+
+      # The same paths srv itself writes on a mutable /etc; srv sees them
+      # managed (store symlinks) and only verifies what they route.
+      environment.etc = {
+        "systemd/dns-delegate.d/srv.dns-delegate".text = routing.delegate;
+        "systemd/resolved.conf.d/srv-local.conf".text = routing.dropIn;
+      };
+      systemd.services.systemd-resolved.restartTriggers = [
+        routing.delegate
+        routing.dropIn
+      ];
     };
 
   flake.modules.homeManager.srv =
