@@ -154,7 +154,7 @@
                       fi
                     done
 
-                ${lib.getExe pkgs.cargo-sweep} sweep --recursive --maxsize ${toString buildCacheCapGiB}GB "$HOME/git"
+                ${lib.getExe pkgs.cargo-sweep} sweep --recursive --maxsize ${toString buildCacheCapGiB}GiB "$HOME/git"
 
                 gocache="${config.xdg.cacheHome}/go-build"
                 if [ -d "$gocache" ]; then
