@@ -13,6 +13,7 @@
     }:
     let
       nodeCaBundle = "${config.xdg.cacheHome}/node/extra-ca.pem";
+      buildCacheCapGiB = 20;
     in
     {
       imports = [ inputs.direnv-instant.homeModules.direnv-instant ];
@@ -127,15 +128,22 @@
 
         systemd.user = {
           services.dev-cleanup = {
-            Unit.Description = "Prune dev build artifacts (cargo targets, docker volumes)";
+            Unit.Description = "Prune dev build artifacts (cargo targets, go build cache, docker volumes)";
             Service = {
               Type = "oneshot";
               ExecStart = pkgs.stubbe.shellScript "dev-cleanup" ''
                 set -u
-                PATH="${lib.makeBinPath [ pkgs.coreutils ]}:$PATH"
+                PATH="${
+                  lib.makeBinPath [
+                    pkgs.coreutils
+                    pkgs.cargo
+                  ]
+                }:$PATH"
 
                 find="${lib.getExe' pkgs.findutils "find"}"
                 grep="${lib.getExe' pkgs.gnugrep "grep"}"
+                awk="${lib.getExe pkgs.gawk}"
+                xargs="${lib.getExe' pkgs.findutils "xargs"}"
 
                 "$find" "$HOME/git" -mindepth 2 -maxdepth 6 -type d -name target -mtime +30 -prune -print0 2>/dev/null \
                   | while IFS= read -r -d "" t; do
@@ -144,6 +152,17 @@
                         rm -rf "$t"
                       fi
                     done
+
+                ${lib.getExe pkgs.cargo-sweep} sweep --recursive --maxsize ${toString buildCacheCapGiB}GB "$HOME/git"
+
+                gocache="${config.xdg.cacheHome}/go-build"
+                if [ -d "$gocache" ]; then
+                  "$find" "$gocache" -type f -name '*-[ad]' -printf '%T@ %s %p\0' \
+                    | sort -z -rn \
+                    | "$awk" -v RS='\0' -v ORS='\0' -v cap=${toString (buildCacheCapGiB * 1024 * 1024 * 1024)} \
+                        '{ total += $2 } total > cap { sub(/^[^ ]+ [^ ]+ /, ""); print }' \
+                    | "$xargs" -0 -r rm -f
+                fi
 
                 ${lib.optionalString config.features.docker ''
                   docker="${lib.getExe pkgs.docker}"
@@ -166,9 +185,9 @@
           };
 
           timers.dev-cleanup = {
-            Unit.Description = "Weekly dev build-artifact cleanup";
+            Unit.Description = "Daily dev build-artifact cleanup";
             Timer = {
-              OnCalendar = "weekly";
+              OnCalendar = "daily";
               Persistent = true;
               RandomizedDelaySec = "1h";
             };
