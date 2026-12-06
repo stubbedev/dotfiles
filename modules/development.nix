@@ -157,6 +157,7 @@
 
                 gocache="${config.xdg.cacheHome}/go-build"
                 if [ -d "$gocache" ]; then
+                  # shellcheck disable=SC2016
                   "$find" "$gocache" -type f -name '*-[ad]' -printf '%T@ %s %p\0' \
                     | sort -z -rn \
                     | "$awk" -v RS='\0' -v ORS='\0' -v cap=${toString (buildCacheCapGiB * 1024 * 1024 * 1024)} \
@@ -167,6 +168,21 @@
                 ${lib.optionalString config.features.docker ''
                   docker="${lib.getExe pkgs.docker}"
                   "$docker" volume prune -f >/dev/null
+                  "$docker" image prune -f >/dev/null
+
+                  # shellcheck disable=SC2016
+                  "$docker" system df -v --format '{{json .Volumes}}' \
+                    | ${lib.getExe pkgs.jq} -r --argjson cap ${toString (buildCacheCapGiB * 1024 * 1024 * 1024)} '
+                        def bytes: capture("^(?<n>[0-9.]+)(?<u>[kMGT]?B)$")
+                          | (.n | tonumber) * {"B": 1, "kB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12}[.u];
+                        .[]
+                        | select(.Links == "0" and (.Name | test("[-_](go|gocache|go-mod)$")))
+                        | select((.Size | bytes) > $cap)
+                        | .Name' \
+                    | while IFS= read -r v; do
+                        echo "rm oversized go cache volume: $v"
+                        "$docker" volume rm "$v" >/dev/null
+                      done
 
                   "$docker" volume ls -q | "$grep" -E '^buildx_buildkit_.*_state$' \
                     | while IFS= read -r v; do
