@@ -100,7 +100,7 @@ in
               border-location = "none";
               padding = "2px";
               padding-ends = "4px";
-              module-gap = "2px";
+              group-spacing = "2px";
 
               layout = [
                 {
@@ -164,11 +164,9 @@ in
                 "Spanish (Spain)" = "ES";
               };
 
-              notifications.label-show = false;
+              notifications.label = "never";
 
-              # label-show is all-or-nothing: showing a connected device name
-              # would also show "Disconnected".
-              bluetooth.label-show = false;
+              bluetooth.label = "never";
 
               audio.right-click = "lys-shell audio input-mute";
 
