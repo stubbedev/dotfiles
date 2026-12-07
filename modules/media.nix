@@ -45,6 +45,7 @@
         ueberzugpp
         pavucontrol
         readest
+        qbittorrent
       ];
     };
 }
