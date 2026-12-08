@@ -1111,11 +1111,11 @@
     "tusk-php": {
       "flake": false,
       "locked": {
-        "lastModified": 1796726468,
-        "narHash": "sha256-62ZOIgP47jsYOwNmxIDk8DjbE60fwLquwyhgxya0s7Q=",
+        "lastModified": 1796727633,
+        "narHash": "sha256-5Qf2FC1T8s0X0zCNb75bPoejpVuqhN932qlGBYJYOVE=",
         "owner": "Tusk-PHP",
         "repo": "lsp",
-        "rev": "8b41d38704b96c3e7841651c0c4c77ddc57a55a2",
+        "rev": "1c2ca9d9ac01bcd6224d132efd9b4beb2494b3cd",
         "type": "github"
       },
       "original": {
