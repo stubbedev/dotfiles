@@ -94,6 +94,7 @@ _: {
 
         - Refactor whatever the task needs. Report unrelated problems you notice instead of silently fixing them.
         - One logical change per commit. The message explains why, since the source carries no comments.
+        - **Commit as the work lands.** Each logical change is committed the moment it is finished, naming in the body the issue, PR, alert or failed run it closes (`Closes #N`, `Refs #N`, the URL), instead of collecting the session's work into one commit at the end. Committing locally needs no permission and happens whether or not anything will be pushed. Never wait for the user to ask for it.
         - **No attribution.** Never add commit trailers, PR lines, footers or annotations crediting yourself, this tool, or a session: no `Co-Authored-By`, no `Claude-Session`, no session URLs, no generated-with lines. Commit messages and PR descriptions carry the change and its rationale only.
       '';
 
@@ -158,6 +159,13 @@ _: {
           committed, run the project's gates once, fix what they surface,
           commit the fixes, and only then push. A second pass means the first
           one was cut short, not that it was thorough.
+        - **Commit as each item lands.** The moment one item's work is reviewed,
+          commit it — one logical change, the rationale in the message, the item
+          it closes in the body — and only then move on to the next. Never hold a
+          finished item back for a single commit at the end of the run: a run
+          that is interrupted has to leave behind every item it had finished.
+          Committing locally needs no permission and happens whether or not the
+          run will push.
         - **The coordinator owns git and gh.** Only the top-level agent commits,
           closes issues and pushes. Sub-agents edit files and report; a shared
           index is the one thing parallel agents cannot share safely.
@@ -294,16 +302,22 @@ _: {
         - the instruction to return: files changed, what the diagnostics said,
           what is provably fixed, what part of which item is not, any reply
           a review comment should get, and any new problem found,
-        - the instruction not to run git, not to commit, not to touch gh.
+        - the instruction not to run git, not to commit, not to touch gh: the
+          coordinator commits that item the moment the agent reports, before the
+          next dispatch.
 
         ## 7. Commit and close, item by item
 
-        Commit each item as its own logical change, the rationale in the
-        message.
+        This is a loop that runs during the sweep, not a closing stage: an agent
+        reports, its diff is reviewed, its item is committed and closed, and the
+        next item carries on from there. Commit each item as its own logical
+        change, the rationale in the message, and name what it closes in the
+        body.
 
-        **Issues.** After an agent reports, review the diff, then commit per issue with the
-        rationale in the message and a `Closes #<n>` or `Refs #<n>` trailer in
-        the body.
+        **Issues.** The instant an agent reports, review the diff, then commit
+        that issue alone, with the rationale in the message and a `Closes #<n>`
+        or `Refs #<n>` trailer in the body, before anything else is dispatched or
+        continued.
 
         - Fully solved, in one command:
 
@@ -324,7 +338,8 @@ _: {
         tracker should never show a solved issue as open because a later step
         failed.
 
-        **Pull requests.** Commit on the PR branch in its worktree. Reply to
+        **Pull requests.** Commit on the PR branch in its worktree, at the same
+        point in the loop, and name the review threads it addresses. Reply to
         each review thread that was addressed, naming the commit, and resolve
         it; reply without resolving where the comment was answered rather than
         acted on. Rebase or merge the base branch in only as the repository's
@@ -345,10 +360,13 @@ _: {
 
         ## 8. Verify once per repository, push, watch
 
-        With every selected item in a repository committed, run the gates that
-        repository declares — formatter, linter, typecheck, and the tests for
-        the packages touched, scoped to what changed — once. Fix what they
-        surface in follow-up commits, then push each branch once.
+        Pushing is the only thing that waits for the whole repository; the
+        commits themselves are already made, one per item, as those items
+        finished. With every selected item in a repository committed, run the
+        gates that repository declares — formatter, linter, typecheck, and the
+        tests for the packages touched, scoped to what changed — once. Fix what
+        they surface in follow-up commits, each naming the item it belongs to,
+        then push each branch once.
 
         A push is not the end. Watch the runs it starts
         (`gh run watch <id> -R <repo> --exit-status`, in the background, all
@@ -419,6 +437,12 @@ _: {
           `security`, `ci`) limits it to that kind, and "review" means stop
           after the grouping.
         - **Report.** One repository, so no per-repository breakdown.
+        - **Commits.** One commit per item, made as that item is finished —
+          step 7 is a loop that runs through the sweep, not a single commit at
+          the end of it — with `Closes #<n>` or `Refs #<n>` in the body.
+          Committing locally needs no permission and happens whether or not the
+          run pushes, and an interrupted run has to leave behind every item it
+          had already finished.
       '';
       skills = {
         issues = issuesSkill;
