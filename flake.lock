@@ -39,11 +39,11 @@
     "cship": {
       "flake": false,
       "locked": {
-        "lastModified": 1795352459,
-        "narHash": "sha256-K+O2nXNQKo+2GZzsNCikyEUbeAhIC5bbQrK7Lne1sN4=",
+        "lastModified": 1796824049,
+        "narHash": "sha256-rENF753/x6e7EG6QbAKKY67iwzx/PXWI6Mc8gbR+OAg=",
         "owner": "stephenleo",
         "repo": "cship",
-        "rev": "4235d7e139f0ead01a308c4c5878a8477aa613af",
+        "rev": "e9b8c191012a6e17ec3c951d3858d7d3c271083c",
         "type": "github"
       },
       "original": {
@@ -1111,11 +1111,11 @@
     "tusk-php": {
       "flake": false,
       "locked": {
-        "lastModified": 1796810785,
-        "narHash": "sha256-qTQ+ICZSJhYdPHx35iu6M9K2JpMabfXlTogU2dtweLo=",
+        "lastModified": 1796818099,
+        "narHash": "sha256-reYrp/xwOrNJHjF7CPokn/UnbxwOKy1ZwlK9O6SgKjw=",
         "owner": "Tusk-PHP",
         "repo": "lsp",
-        "rev": "ba895d9850487189016f18c21286ae4450cdfa77",
+        "rev": "66603446ec5053ae8d912c2cb08af4ed68437871",
         "type": "github"
       },
       "original": {
