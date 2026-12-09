@@ -24,6 +24,11 @@
         port = 8022;
       };
     };
+    wanSsh = {
+      alias = "home";
+      host = "desktop";
+      port = 22022;
+    };
     peerZone = "home.arpa";
     peerPort = 15354;
     sshdSettings = {

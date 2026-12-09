@@ -78,8 +78,21 @@ in
           )
       );
       phoneSshd = onAndroid && config.features.openssh;
+
+      inherit (pkgs.stubbe) wanSsh;
     in
     {
+      sops.secrets.home-address = pkgs.stubbe.secret { name = "home-address"; };
+      sops.templates."ssh-wan" = {
+        content = ''
+          Host ${wanSsh.alias}
+            HostName ${config.sops.placeholder.home-address}
+            Port ${toString wanSsh.port}
+            User ${pkgs.stubbe.lanHosts.${wanSsh.host}.user}
+        '';
+        path = "${config.home.homeDirectory}/.ssh/wan";
+      };
+
       # HM owns the file from here on: a hand-written ~/.ssh/config would
       # otherwise make activation refuse to clobber it.
       programs.ssh = {
@@ -87,6 +100,7 @@ in
         # HM's legacy default block pins ControlMaster/ControlPath values that
         # nothing here uses; ssh's own defaults are what we run with.
         enableDefaultConfig = false;
+        includes = [ config.sops.templates."ssh-wan".path ];
         settings = sshHosts // {
           "*".WarnWeakCrypto = "no-pq-kex";
         };
