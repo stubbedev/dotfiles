@@ -1,7 +1,19 @@
 _:
 let
+  home = {
+    name = "Copenhagen";
+    latitude = 55.6;
+    longitude = 12.5;
+  };
+
   loginScreen = accent: wallpaper: {
     styling.palette.primary = accent;
+
+    modules.nightlight = {
+      temperature = 4500;
+      auto-schedule = true;
+      location = home;
+    };
 
     login = {
       background-mode = "image";
@@ -35,12 +47,6 @@ in
       accent = pkgs.stubbe.withHash.mauve;
 
       loginScreenSettings = loginScreen accent config.stubbe.paths.wallpaper;
-
-      home = {
-        name = "Copenhagen";
-        latitude = 55.6;
-        longitude = 12.5;
-      };
 
       mailProviders = {
         kontainer = "outlook";
@@ -160,12 +166,7 @@ in
             accounts = mailAccounts;
           };
 
-          nightlight = {
-            temperature = 4500;
-            auto-schedule = true;
-            location = home;
-            label-show = false;
-          };
+          nightlight.label-show = false;
 
           keybind-mode = {
             auto-hide = true;
