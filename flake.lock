@@ -568,11 +568,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796921086,
-        "narHash": "sha256-dhhaXA0Prg6HMI8yLWbCaJsCClSGT6r/s5ruriXFU1w=",
+        "lastModified": 1796927640,
+        "narHash": "sha256-tNDJx+lESwtLdVaVZsidE3WfYV3fXalWP0IuUUsGotM=",
         "owner": "stubbedev",
         "repo": "lys",
-        "rev": "ff2f555418ea621bf793d1ad058e9d0dce65dfec",
+        "rev": "44b120a4e4d700e4da95f858f77380bf902fd38b",
         "type": "github"
       },
       "original": {
