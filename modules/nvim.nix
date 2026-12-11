@@ -126,6 +126,7 @@
                 ]
                 ++ lib.optionals config.features.development [
                   ast-grep
+                  clang-tools # clangd
                   nix
                   lua-language-server
                   superhtml # html
