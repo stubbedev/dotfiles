@@ -71,6 +71,10 @@ let
       description = "Slack desktop client.";
       profiles = workstation;
     };
+    figma = {
+      description = "Figma Desktop from the stubbedev/figma-linux flake, with its desktop entry and the figma:// handler.";
+      profiles = workstation;
+    };
   };
 in
 {

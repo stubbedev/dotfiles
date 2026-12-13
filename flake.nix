@@ -22,6 +22,13 @@
       url = "github:stubbedev/xilo";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    figma-linux = {
+      url = "github:stubbedev/figma-linux";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+      };
+    };
     # The Crush fork: config-driven theming, git header, thinking toggle and
     # prompt height, so nothing has to be patched into the Go source here.
     harness = {

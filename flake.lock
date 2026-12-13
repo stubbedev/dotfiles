@@ -250,6 +250,29 @@
         "type": "github"
       }
     },
+    "figma-linux": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797154030,
+        "narHash": "sha256-hQCQWm7ehfRabr1VPJD6GvKMN7zORgkgacJYYrm3BXg=",
+        "owner": "stubbedev",
+        "repo": "figma-linux",
+        "rev": "1a7239b0e22dec93d088c87ed0bd56bd720cd7a0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "stubbedev",
+        "repo": "figma-linux",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -931,6 +954,7 @@
         "cship": "cship",
         "direnv-instant": "direnv-instant",
         "email-nvim": "email-nvim",
+        "figma-linux": "figma-linux",
         "flake-parts": "flake-parts_2",
         "harness": "harness",
         "home-manager": "home-manager",
