@@ -260,11 +260,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797154030,
-        "narHash": "sha256-hQCQWm7ehfRabr1VPJD6GvKMN7zORgkgacJYYrm3BXg=",
+        "lastModified": 1797154827,
+        "narHash": "sha256-VwW9lhjAAndLQu6+l7PMEI+kBAcn+Q1r0XW5NdRGrak=",
         "owner": "stubbedev",
         "repo": "figma-linux",
-        "rev": "1a7239b0e22dec93d088c87ed0bd56bd720cd7a0",
+        "rev": "70fbf1a98cb8c7b9c4a744c5200fb3cebfd0f06b",
         "type": "github"
       },
       "original": {
