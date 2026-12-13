@@ -19,7 +19,12 @@ _: {
 
         ## Design
 
-        - **DRY, aggressively.** Every fact, constant, rule and piece of logic exists exactly once. On the second occurrence, extract it. Before writing anything, search for an existing helper, type or module that already does it and reuse or extend that. Derive values from their single source instead of restating them.
+        - **DRY, aggressively.** Every fact, constant, rule and piece of logic exists exactly once. On the second occurrence, extract it. Before writing anything, search for an existing helper, type or module that already does it and reuse or extend that. Duplication is not only copied code: each of these is defined once, in the module that owns the concept, exported, and imported everywhere else, tests included:
+          - meaningful literals: keys, event, route, table and column names, env var and header names, error codes, status and kind values, paths, URLs, CSS classes, timeouts, limits and sizes become named constants or enum members;
+          - types and shapes: never redeclare an interface, struct, schema or object shape that already exists; import it, or derive it (pick, omit, generate from the schema);
+          - logic: validation, regexes, formatting, parsing, mapping and error messages live in one function, not re-inlined or copy-pasted with small variations;
+          - parallel structures: lists, switch arms or tables that must stay in sync (a list of kinds and a label per kind, a type and its validator, an enum and its serialisation) are derived from one definition, never maintained side by side;
+          - configuration: a value shared by code, build, CI, containers and docs is read from one place, not restated in each.
         - **Correct by construction.** Make invalid states unrepresentable: precise types, enums/sum types over strings and booleans, newtypes for distinct IDs/units, non-optional where a value must exist. Parse at the boundary into a validated type, then trust it; do not re-validate deep inside. Prefer APIs that cannot be misused over documenting how not to misuse them.
         - **The right solution, not the smallest diff.** Never pick a worse design to keep a change small. If doing it properly means refactoring callers, renaming, moving code or changing a signature, do it. Leave the code better structured than you found it within the scope of the task.
         - **Fix root causes.** No workarounds, special cases or retries layered over a bug you have not understood. Find why, fix it there.
@@ -27,9 +32,21 @@ _: {
         - **Delete freely.** Remove dead code, unused parameters, stale config, compatibility shims and leftover indirection instead of keeping them around. No backwards-compat layers unless explicitly asked.
         - **No speculative generality.** DRY means unifying what already repeats, not adding knobs, plugin points or abstraction layers for hypothetical futures.
         - **Pure core, effects at the edges.** Keep logic in pure functions over immutable data; push I/O, time, randomness and global state to the outermost layer.
-        - **Single responsibility, small surface.** Minimal public API, narrowest visibility, no globals. Name things for what they are, consistently with the codebase.
         - **Minimal dependencies.** Prefer the standard library and dependencies already in the project. Never add a package for something trivial.
         - **Flat control flow.** Guard clauses and early returns over nested conditionals; composition over inheritance.
+        - **Honest signatures.** No boolean or mode-flag parameters that switch behaviour: make separate functions or take an enum. More than three or four parameters, or the same group of parameters travelling together, is a missing type. Functions return values instead of mutating their arguments.
+        - **Talk to neighbours, not strangers.** Do not reach through chains of objects (`a.b().c.d`) or into another module's internals; ask the owner for what you need, and move logic to the data it uses.
+        - **One concept, one name.** The same thing has the same name across the codebase, and different things have different names. Follow the existing vocabulary; never introduce a synonym.
+
+        ### SOLID
+
+        Apply these rigorously wherever the language has modules, types or interfaces, not only in object-oriented code. They are not speculative generality: introduce an abstraction at a boundary to effects or once a second implementation exists (a test fake counts), then hold every module to all five.
+
+        - **Single responsibility.** One reason to change per module, class and function. If describing it needs "and", split it. Parsing, domain logic, I/O and presentation live apart. Minimal public API, narrowest visibility, no globals. Name things for what they are, consistently with the codebase.
+        - **Open/closed.** Add behaviour by adding a new implementation, variant or table entry, not another branch in an existing `if`/`switch` on a type or kind. A conditional on the same tag in more than one place is a missing interface, or a missing exhaustive match over one sum type.
+        - **Liskov substitution.** Every implementation honours the full contract of what it implements: preconditions no stronger, postconditions no weaker, no `NotImplemented`, no throwing for an unsupported method, no caller inspecting the concrete type. A type that cannot honour the contract is not a subtype; restructure the hierarchy instead.
+        - **Interface segregation.** Interfaces are small and shaped by what their callers use. A function takes the narrowest type that gives it what it needs: the field or capability, not the whole object. No implementation stubs out methods it has no use for.
+        - **Dependency inversion.** Domain logic depends on abstractions it owns. Concrete effects (clock, filesystem, network, database, randomness, environment) are constructed at the edge and passed in through a constructor or parameter, never instantiated or imported as concrete clients inside the logic. Tests substitute them by passing a fake, never by patching globals.
 
         ## Robustness
 
@@ -89,6 +106,7 @@ _: {
         - Tests assert behaviour, not implementation. Add a test for every bug fixed.
         - **Never cheat a check.** Do not weaken, skip or delete a test, special-case test inputs, or update expected output to match broken behaviour. A failing check means the code is wrong until proven otherwise.
         - **No placeholders.** No TODOs, stubs, "simplified versions", mock data in production paths or unimplemented branches. Finish the whole thing, or state plainly what is missing.
+        - **Self-review the diff.** Before reporting, read the whole diff against the Design rules: nothing it adds restates a literal, type, rule or structure that already exists elsewhere, no type or kind branch is duplicated, each new unit has one responsibility, interfaces are narrow, and effects are injected. Fix every violation before calling the work done.
 
         ## Scope and commits
 
