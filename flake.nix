@@ -50,13 +50,6 @@
         flake-parts.follows = "flake-parts";
       };
     };
-    email-nvim = {
-      url = "github:stubbedev/email.nvim";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-      };
-    };
     cship = {
       url = "github:stephenleo/cship";
       flake = false;

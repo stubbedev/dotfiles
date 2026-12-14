@@ -83,11 +83,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796048727,
-        "narHash": "sha256-7MMQdgFrXlu/ULBlTPuUKMcy1FzYaV1rv2pu+PxYA0o=",
+        "lastModified": 1797054852,
+        "narHash": "sha256-c4za39o5xey+ntHxsyVqZ0aH1hVz16mVI5Q8OlzDOiw=",
         "owner": "stubbedev",
         "repo": "flakes.nix",
-        "rev": "16932021d30a9ed2380807fcd12e60f09a122111",
+        "rev": "893f75b56e333e9c7726244526fa20e344d362f3",
         "type": "github"
       },
       "original": {
@@ -224,29 +224,6 @@
       "original": {
         "owner": "Mic92",
         "repo": "direnv-instant",
-        "type": "github"
-      }
-    },
-    "email-nvim": {
-      "inputs": {
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796710385,
-        "narHash": "sha256-+Kk8kiMZqTHWxKzfXBnCb8pvyAQGvVlhohtg0S4v1yE=",
-        "owner": "stubbedev",
-        "repo": "email.nvim",
-        "rev": "a49132f4dd5f093593f3a41ce9453e8c387905dc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "stubbedev",
-        "repo": "email.nvim",
         "type": "github"
       }
     },
@@ -591,11 +568,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796936883,
-        "narHash": "sha256-/ko92NDamR7HvU1CMw4y5IUN2qbuQvHxDOPQW1gShAY=",
+        "lastModified": 1797209409,
+        "narHash": "sha256-WsKa+hZSyeGNjfRwCbKUbTk0/fars9GGKEq+/4u86EE=",
         "owner": "stubbedev",
         "repo": "lys",
-        "rev": "a35e855a23b1852f74e38338825c9d93d5847e11",
+        "rev": "8a9a3b5d7dbf52d529e2b9fbb1bde43420d36a60",
         "type": "github"
       },
       "original": {
@@ -738,11 +715,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1795911899,
-        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -953,7 +930,6 @@
         "claude-code": "claude-code",
         "cship": "cship",
         "direnv-instant": "direnv-instant",
-        "email-nvim": "email-nvim",
         "figma-linux": "figma-linux",
         "flake-parts": "flake-parts_2",
         "harness": "harness",

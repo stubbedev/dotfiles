@@ -53,18 +53,10 @@ in
         gmail = "gmail";
       };
 
-      mailAccounts =
-        map
-          (account: {
-            name = lib.toSentenceCase account.name;
-            query = "folder:${account.name}/${account.folders.inbox} and tag:unread";
-            provider = mailProviders.${account.name} or "generic";
-          })
-          (
-            lib.sort (a: b: a.primary || (!b.primary && a.name < b.name)) (
-              lib.filter (account: account.notmuch.enable) (lib.attrValues config.accounts.email.accounts)
-            )
-          );
+      mailAccounts = map (account: {
+        inherit (account) id;
+        provider = mailProviders.${account.id} or "generic";
+      }) config.services.lys-mail.accounts;
     in
     lib.mkIf config.features.lys {
       programs.lys-shell.settings = lib.recursiveUpdate loginScreenSettings {
@@ -161,8 +153,7 @@ in
 
           mail = {
             notify = true;
-            notify-click = "mail-open thread:{{ thread }}";
-            middle-click = "mail-open";
+            middle-click = "lys-mail-client";
             accounts = mailAccounts;
           };
 

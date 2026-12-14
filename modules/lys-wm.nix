@@ -136,7 +136,7 @@ _: {
           (bind "SUPER + SHIFT + R" (exec "lys-shell recorder toggle"))
           (bind "SUPER + V" (exec "lys-shell launcher -show clipboard"))
           (bind "SUPER + C" "copyprimary")
-          (bind "SUPER + M" (exec "mail-open"))
+          (bind "SUPER + M" (exec "lys-mail-client"))
           (bind "SUPER + SHIFT + Q" "kill")
           (bind "SUPER + F" "fullscreen")
           (bind "SUPER + T" "togglefloating")
