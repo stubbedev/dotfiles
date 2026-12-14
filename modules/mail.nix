@@ -76,7 +76,7 @@ _: {
         text = lib.concatMapStrings (
           account:
           lib.concatMapStrings (protocol: ''
-            IFS= read -r password < ${lib.escapeShellArg config.sops.secrets.${secretName account}.path}
+            password=$(< ${lib.escapeShellArg config.sops.secrets.${secretName account}.path})
             printf '%s' "$password" | secret-tool store \
               --label=${lib.escapeShellArg "lys-mail ${account.id} ${protocol}"} \
               xdg:schema dev.stubbe.lys.Mail.Password \
