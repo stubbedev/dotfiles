@@ -22,6 +22,13 @@
       url = "github:stubbedev/xilo";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    maestro = {
+      url = "github:stubbedev/maestro";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+      };
+    };
     figma-linux = {
       url = "github:stubbedev/figma-linux";
       inputs = {

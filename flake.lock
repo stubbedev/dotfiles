@@ -99,10 +99,10 @@
     "devtools_3": {
       "inputs": {
         "flake-parts": [
-          "phix",
+          "maestro",
           "flake-parts"
         ],
-        "nixpkgs": "nixpkgs_4"
+        "nixpkgs": "nixpkgs_3"
       },
       "locked": {
         "lastModified": 1797054852,
@@ -121,7 +121,7 @@
     "devtools_4": {
       "inputs": {
         "flake-parts": [
-          "shell-lsp",
+          "phix",
           "flake-parts"
         ],
         "nixpkgs": "nixpkgs_5"
@@ -143,17 +143,17 @@
     "devtools_5": {
       "inputs": {
         "flake-parts": [
-          "srv",
+          "shell-lsp",
           "flake-parts"
         ],
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1797278394,
-        "narHash": "sha256-H4EKrqZxmOHzuJNvQqtxMM1yvKVlh4c04m3T/gkEaPo=",
+        "lastModified": 1797054852,
+        "narHash": "sha256-c4za39o5xey+ntHxsyVqZ0aH1hVz16mVI5Q8OlzDOiw=",
         "owner": "stubbedev",
         "repo": "flakes.nix",
-        "rev": "7843c78a5854836aeb8c4aa0305668450ca97ddf",
+        "rev": "893f75b56e333e9c7726244526fa20e344d362f3",
         "type": "github"
       },
       "original": {
@@ -165,10 +165,10 @@
     "devtools_6": {
       "inputs": {
         "flake-parts": [
-          "treeman",
+          "srv",
           "flake-parts"
         ],
-        "nixpkgs": "nixpkgs_8"
+        "nixpkgs": "nixpkgs_7"
       },
       "locked": {
         "lastModified": 1797278394,
@@ -187,10 +187,32 @@
     "devtools_7": {
       "inputs": {
         "flake-parts": [
-          "xilo",
+          "treeman",
           "flake-parts"
         ],
         "nixpkgs": "nixpkgs_9"
+      },
+      "locked": {
+        "lastModified": 1797278394,
+        "narHash": "sha256-H4EKrqZxmOHzuJNvQqtxMM1yvKVlh4c04m3T/gkEaPo=",
+        "owner": "stubbedev",
+        "repo": "flakes.nix",
+        "rev": "7843c78a5854836aeb8c4aa0305668450ca97ddf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "stubbedev",
+        "repo": "flakes.nix",
+        "type": "github"
+      }
+    },
+    "devtools_8": {
+      "inputs": {
+        "flake-parts": [
+          "xilo",
+          "flake-parts"
+        ],
+        "nixpkgs": "nixpkgs_10"
       },
       "locked": {
         "lastModified": 1797278394,
@@ -596,6 +618,31 @@
         "type": "github"
       }
     },
+    "maestro": {
+      "inputs": {
+        "devtools": "devtools_3",
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797324342,
+        "narHash": "sha256-bkp9Vb5QDEOLipmgGZLH0oLooxb1mXvMVOkYTJtSKTU=",
+        "ref": "refs/heads/main",
+        "rev": "2d578adb1a377f19d830ff62d94534f2ee02f3cb",
+        "revCount": 735,
+        "type": "git",
+        "url": "file:///home/stubbe/git/private/maestro"
+      },
+      "original": {
+        "owner": "stubbedev",
+        "repo": "maestro",
+        "type": "github"
+      }
+    },
     "nix-formatter-pack": {
       "inputs": {
         "nixpkgs": [
@@ -713,6 +760,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_10": {
+      "locked": {
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1796087880,
@@ -731,22 +794,6 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_4": {
-      "locked": {
         "lastModified": 1796087880,
         "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
@@ -756,6 +803,22 @@
       },
       "original": {
         "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
@@ -779,11 +842,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -795,22 +858,6 @@
     },
     "nixpkgs_7": {
       "locked": {
-        "lastModified": 1797024251,
-        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "5845f98838c97f955775009bea141c8e442b692c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_8": {
-      "locked": {
         "lastModified": 1796840808,
         "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "NixOS",
@@ -821,6 +868,22 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_8": {
+      "locked": {
+        "lastModified": 1797024251,
+        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "5845f98838c97f955775009bea141c8e442b692c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -881,7 +944,7 @@
     },
     "phix": {
       "inputs": {
-        "devtools": "devtools_3",
+        "devtools": "devtools_4",
         "flake-parts": [
           "flake-parts"
         ],
@@ -939,8 +1002,9 @@
         "lanzaboote": "lanzaboote",
         "libembroidery-src": "libembroidery-src",
         "lys": "lys",
+        "maestro": "maestro",
         "nix-on-droid": "nix-on-droid",
-        "nixpkgs": "nixpkgs_3",
+        "nixpkgs": "nixpkgs_4",
         "phix": "phix",
         "shell-lsp": "shell-lsp",
         "sops-nix": "sops-nix",
@@ -995,7 +1059,7 @@
     },
     "shell-lsp": {
       "inputs": {
-        "devtools": "devtools_4",
+        "devtools": "devtools_5",
         "flake-parts": "flake-parts_4",
         "nixpkgs": [
           "nixpkgs"
@@ -1037,9 +1101,9 @@
     },
     "srv": {
       "inputs": {
-        "devtools": "devtools_5",
+        "devtools": "devtools_6",
         "flake-parts": "flake-parts_5",
-        "nixpkgs": "nixpkgs_7"
+        "nixpkgs": "nixpkgs_8"
       },
       "locked": {
         "lastModified": 1797293369,
@@ -1072,7 +1136,7 @@
     },
     "treeman": {
       "inputs": {
-        "devtools": "devtools_6",
+        "devtools": "devtools_7",
         "flake-parts": "flake-parts_6",
         "nixpkgs": [
           "nixpkgs"
@@ -1146,7 +1210,7 @@
     },
     "xilo": {
       "inputs": {
-        "devtools": "devtools_7",
+        "devtools": "devtools_8",
         "flake-parts": "flake-parts_7",
         "nixpkgs": [
           "nixpkgs"
