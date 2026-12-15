@@ -629,13 +629,12 @@
         ]
       },
       "locked": {
-        "lastModified": 1797324342,
-        "narHash": "sha256-bkp9Vb5QDEOLipmgGZLH0oLooxb1mXvMVOkYTJtSKTU=",
-        "ref": "refs/heads/main",
-        "rev": "2d578adb1a377f19d830ff62d94534f2ee02f3cb",
-        "revCount": 735,
-        "type": "git",
-        "url": "file:///home/stubbe/git/private/maestro"
+        "lastModified": 1797324811,
+        "narHash": "sha256-cG9afe9Y81lFX7eKZ1xJ6gidgFY1Lm7Hjyq6Pncr/es=",
+        "owner": "stubbedev",
+        "repo": "maestro",
+        "rev": "36cdbac259a1dc4dbb7eeac6fd6a3efd2458a8d4",
+        "type": "github"
       },
       "original": {
         "owner": "stubbedev",
