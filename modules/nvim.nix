@@ -143,8 +143,6 @@
                   stylua
                   prettier
                   markdownlint-cli2
-
-                  nodejs
                 ]
                 # Image previews only; ImageMagick is the heaviest single binary
                 # in the wrapper and nothing below a desktop session reads it.

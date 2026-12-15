@@ -72,6 +72,7 @@ _: {
             dockerfile = "dockerfile";
             containerfile = "dockerfile";
             nix = "nix";
+            hcl = "hcl";
           };
           fileNames = [
             "makefile"

@@ -209,15 +209,18 @@ local servers = {
 
   shell_lsp = {
     cmd = { "shell-lsp" },
-    filetypes = { "sh", "bash", "zsh", "ksh", "make", "just", "dockerfile", "nix" },
+    filetypes = { "sh", "bash", "zsh", "ksh", "make", "just", "dockerfile", "nix", "hcl", "hcl.dockerbake" },
+    get_language_id = function(_, filetype)
+      return ({ ["hcl.dockerbake"] = "hcl" })[filetype] or filetype
+    end,
     root_markers = { ".git" },
     settings = { shellLsp = { nix = { evaluate = true } } },
   },
   docker_language_server = {
     cmd = { "docker-language-server", "start", "--stdio" },
-    filetypes = { "yaml.docker-compose", "hcl.dockerbake" },
-    get_language_id = function(_, filetype)
-      return ({ ["yaml.docker-compose"] = "dockercompose", ["hcl.dockerbake"] = "dockerbake" })[filetype]
+    filetypes = { "yaml.docker-compose" },
+    get_language_id = function()
+      return "dockercompose"
     end,
     root_markers = {
       "Dockerfile",
@@ -225,7 +228,6 @@ local servers = {
       "docker-compose.yml",
       "compose.yaml",
       "compose.yml",
-      "docker-bake.hcl",
       ".git",
     },
   },
