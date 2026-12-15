@@ -52,6 +52,19 @@ let
     };
 in
 {
+  flake.modules.nixos.android =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      environment.systemPackages = lib.mkIf config.stubbe.userFeatures.development [
+        pkgs.android-tools
+      ];
+    };
+
   flake.apps = lib.genAttrs (lib.unique (lib.mapAttrsToList (_: host: host.system) hosts)) (system: {
     build-android = buildAndroid system;
   });
