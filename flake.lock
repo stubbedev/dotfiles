@@ -39,11 +39,11 @@
     "cship": {
       "flake": false,
       "locked": {
-        "lastModified": 1797211894,
-        "narHash": "sha256-5MbJ2p/7dcR05U6deALCqRlevWFktD9fflrNXugaqUw=",
+        "lastModified": 1797327340,
+        "narHash": "sha256-r4LOHW6P/YSRrrX+OKB3PjHEQ/kpk8whNDZun/OfG54=",
         "owner": "stephenleo",
         "repo": "cship",
-        "rev": "d5297aa31dac97b153c5d6bf6b306d2f23c08cf9",
+        "rev": "03efd630d8053b81ae1dec868d79b970cf8e583d",
         "type": "github"
       },
       "original": {
