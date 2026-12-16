@@ -4,15 +4,15 @@ _: {
       { final, lib, ... }:
       {
         pkg,
-        exes ? [ (baseNameOf (lib.getExe pkg)) ],
         flags ? [ ],
         env ? { },
         unset ? [ ],
-        suffix ? { },
         run ? [ ],
         includeUpstream ? true,
       }:
       let
+        exe = baseNameOf (lib.getExe pkg);
+
         wrapperArgs = lib.escapeShellArgs (
           lib.concatLists [
             (lib.concatMap (f: [
@@ -30,14 +30,6 @@ _: {
               "--unset"
               k
             ]) unset)
-            (lib.concatLists (
-              lib.mapAttrsToList (k: v: [
-                "--suffix"
-                k
-                ":"
-                v
-              ]) suffix
-            ))
             (lib.concatMap (c: [
               "--run"
               c
@@ -48,15 +40,13 @@ _: {
       final.symlinkJoin {
         name = "${lib.getName pkg}-${pkg.version or "wrapped"}";
         paths = [
-          (final.runCommand "${lib.getName pkg}-wrappers" { nativeBuildInputs = [ final.makeWrapper ]; } (
-            lib.concatMapStrings (exe: ''
-              makeWrapper ${lib.getExe' pkg exe} $out/bin/${exe} ${wrapperArgs}
-            '') exes
-          ))
+          (final.runCommand "${lib.getName pkg}-wrappers" { nativeBuildInputs = [ final.makeWrapper ]; } ''
+            makeWrapper ${lib.getExe' pkg exe} $out/bin/${exe} ${wrapperArgs}
+          '')
         ]
         ++ lib.optional includeUpstream pkg;
         meta = (pkg.meta or { }) // {
-          mainProgram = builtins.head exes;
+          mainProgram = exe;
           outputsToInstall = [ "out" ];
         };
       };

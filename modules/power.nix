@@ -2,27 +2,19 @@
 let
   logindWatchdogSec = "15min";
 
-  intelHybridModels = {
-    alder-lake = [
-      151
-      154
-    ];
-    raptor-lake = [
-      183
-      186
-      191
-    ];
-    meteor-lake = [
-      170
-      172
-    ];
-    lunar-lake = [ 189 ];
-    panther-lake = [ 204 ];
-  };
+  intelHybridModels = [
+    151
+    154
+    170
+    172
+    183
+    186
+    189
+    191
+    204
+  ];
 
-  intelHybridCase = lib.concatMapStringsSep " | " toString (
-    lib.sort (a: b: a < b) (lib.concatLists (lib.attrValues intelHybridModels))
-  );
+  intelHybridCase = lib.concatMapStringsSep " | " toString intelHybridModels;
 
   cpuModel =
     awk: ''$(${awk} -F: '/^model[[:space:]]*:/ { gsub(/ /, "", $2); print $2; exit }' /proc/cpuinfo)'';

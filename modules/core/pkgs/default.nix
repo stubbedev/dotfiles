@@ -8,9 +8,8 @@
 #   pkgs.stubbe.*    (here + modules/core/pkgs/*.nix)  anything that BUILDS or
 #                    needs `pkgs`. Re-exports all of stubbe.lib, so
 #                    pkgs.stubbe.colors resolves too.
-#   config.stubbe.*  (paths/gfx/setup/mutable/lsp)  needs the evaluated config
-#                    ($HOME, hostname, features) or must merge contributions
-#                    from many modules.
+#   config.stubbe.*  options derived from the evaluated configuration or
+#                    merged from many modules.
 #
 # Branches graft themselves on by setting `stubbe.pkgsLib.<name>`, a function
 # of { final, lib, stubbe } - the final package set, its lib, and the assembled

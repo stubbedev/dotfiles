@@ -20,7 +20,7 @@ let
       profiles = workstation;
     };
     docker = {
-      description = "Docker: virtualisation.docker with the local registry:3 container, the client tools and a weekly image prune.";
+      description = "Docker: virtualisation.docker, the client tools and a weekly image prune.";
       profiles = workstation;
     };
     peers = {
