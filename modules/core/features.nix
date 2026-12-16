@@ -56,7 +56,7 @@ let
       profiles = workstation;
     };
     claudeCode = {
-      description = "Claude Code CLI and its managed settings. Per-repo .mcp.json adds servers; notmuch is the only global one.";
+      description = "Claude Code CLI and its managed settings. Global MCP servers come from programs.mcp.servers (each aspect registers its own); per-repo .mcp.json adds more.";
       profiles = everywhere;
     };
     harness = {
