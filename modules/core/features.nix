@@ -64,7 +64,7 @@ let
       profiles = workstation;
     };
     browsers = {
-      description = "Web browsers (Firefox, Google Chrome) and their managed policies.";
+      description = "Web browsers (Firefox, Google Chrome) and their managed policies, plus the Obscura headless browser and its MCP server.";
       profiles = workstation;
     };
     slack = {
