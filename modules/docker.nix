@@ -44,6 +44,12 @@ in
         };
       };
 
+      networking.networkmanager.unmanaged = [
+        "interface-name:docker0"
+        "interface-name:br-*"
+        "interface-name:veth*"
+      ];
+
       users.users.${config.host.primaryUser}.extraGroups = [ "docker" ];
     };
 
