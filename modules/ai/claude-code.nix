@@ -10,21 +10,6 @@ _: {
       model = "claude-opus-5-5";
 
       onAndroid = config.host.platform == "android";
-
-      desktopNotify = pkgs.stubbe.bashApp {
-        name = "claude-desktop-notify";
-        runtimeInputs = with pkgs; [
-          jq
-          libnotify
-        ];
-        text = ''
-          {
-            IFS= read -r -d "" cwd
-            IFS= read -r -d "" message
-          } < <(jq --join-output '.cwd, "\u0000", .message, "\u0000"')
-          notify-send --app-name="Claude Code" "''${cwd##*/}" "$message"
-        '';
-      };
     in
     lib.mkIf config.features.claudeCode {
       # cship is a rustPlatform.buildRustPackage over its own source, so on the
@@ -101,18 +86,6 @@ _: {
           agentPushNotifEnabled = true;
           permissions.defaultMode = "bypassPermissions";
           skipDangerousModePermissionPrompt = true;
-        }
-        // lib.optionalAttrs config.features.desktop {
-          hooks.Notification = [
-            {
-              hooks = [
-                {
-                  type = "command";
-                  command = lib.getExe desktopNotify;
-                }
-              ];
-            }
-          ];
         }
         // lib.optionalAttrs (!onAndroid) {
           statusLine = {
