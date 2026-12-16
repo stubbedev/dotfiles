@@ -1105,11 +1105,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1797443296,
-        "narHash": "sha256-ce0nw/jVATIuXH4ct4hgiHTOWMGTVfjeAzWcm34DgBo=",
+        "lastModified": 1797443601,
+        "narHash": "sha256-op2CL/ll8umVp7vuJETDiHbqb6uOPLfqNs+MIBhUs6o=",
         "owner": "stubbedev",
         "repo": "srv",
-        "rev": "880b222fa43dae6f2699c1e36581fac84ba704ff",
+        "rev": "268a6afe892221c064da5d82544ecb278f2784b4",
         "type": "github"
       },
       "original": {
