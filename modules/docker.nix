@@ -1,14 +1,5 @@
 let
-  # registry:3 = distribution v3: same on-disk layout as v2, non-root by
-  # default. Major tag, not :latest, so a v4 can't surprise us.
-  registry = {
-    image = "registry:3";
-    port = 5000;
-    volume = "registry-data:/var/lib/registry";
-  };
-
-  registryPublish = "${toString registry.port}:${toString registry.port}";
-  registryHost = "localhost:${toString registry.port}";
+  registryHost = "localhost:5000";
 
   daemonSettings = {
     features.containerd-snapshotter = true;
@@ -51,21 +42,6 @@ in
           ];
           randomizedDelaySec = "1h";
         };
-      };
-
-      virtualisation.oci-containers = {
-        backend = "docker";
-        containers.registry = {
-          inherit (registry) image;
-          ports = [ registryPublish ];
-          volumes = [ registry.volume ];
-          autoStart = true;
-        };
-      };
-
-      systemd.services.${config.virtualisation.oci-containers.containers.registry.serviceName} = {
-        bindsTo = [ "docker.service" ];
-        wantedBy = [ "docker.service" ];
       };
 
       users.users.${config.host.primaryUser}.extraGroups = [ "docker" ];
