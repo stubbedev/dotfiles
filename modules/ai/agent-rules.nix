@@ -226,20 +226,25 @@ _: {
         - **Trust the LSP, not the build.** Correctness comes from the language
           server: use LSP rename/references instead of text search for anything
           that spans call sites, and read the diagnostics that arrive after each
-          edit. No compiles, no test runs, no formatter loops while work is in
-          flight; they are slow, they fight each other across parallel agents,
-          and they tell you nothing the diagnostics have not already said.
-        - **One verification pass, at the end.** When every selected item is
-          committed, run the project's gates once, fix what they surface,
-          commit the fixes, and only then push. A second pass means the first
-          one was cut short, not that it was thorough.
-        - **Commit as each item lands.** The moment one item's work is reviewed,
-          commit it — one logical change, the rationale in the message, the item
-          it closes in the body — and only then move on to the next. Never hold a
-          finished item back for a single commit at the end of the run: a run
-          that is interrupted has to leave behind every item it had finished.
-          Committing locally needs no permission and happens whether or not the
-          run will push.
+          edit. No full builds and no formatter loops; they are slow, they fight
+          each other across parallel agents, and they tell you nothing the
+          diagnostics have not already said.
+        - **Targeted tests only, never suites or gates.** An item is verified by
+          the tests that cover the code it changed, run at the narrowest scope
+          the test runner offers: the one test, test file or package. Never run
+          the full test suite or the repository-wide gates (`just check`,
+          `make ci`, `nix flake check`, a whole-repo lint or typecheck), not per
+          item and not at the end of the run. CI runs those after the push.
+        - **Commit as each item lands.** The moment one item's work is reviewed
+          and its targeted tests pass, commit it — one logical change, the
+          rationale in the message, the item it closes in the body — and only
+          then move on to the next. Never hold a finished item back for a single
+          commit at the end of the run: a run that is interrupted has to leave
+          behind every item it had finished. Committing locally needs no
+          permission.
+        - **Push once, at the very end.** Nothing is pushed while items are
+          still in flight. When every selected item in a repository is
+          committed, push each of its branches once.
         - **The coordinator owns git and gh.** Only the top-level agent commits,
           closes issues and pushes. Sub-agents edit files and report; a shared
           index is the one thing parallel agents cannot share safely.
@@ -368,13 +373,14 @@ _: {
           outside them,
         - the repo conventions that apply (AGENTS.md, CLAUDE.md, neighbouring
           code, test patterns next to the touched code),
-        - the rule that verification is the coordinator's job at the end: make
-          the change, let the LSP diagnostics carry it, add the test, and
-          report. The one exception is a CI failure: the agent may run the
-          single failing command, scoped to its target, once to confirm the
+        - the verification rule: make the change, let the LSP diagnostics
+          carry it, add the test, then run only the tests covering the changed
+          code at the narrowest scope (one test, test file or package), never
+          the full suite or the repository-wide gates. For a CI failure, the
+          single failing command scoped to its target, once to confirm the
           diagnosis and once to confirm the fix,
         - the instruction to return: files changed, what the diagnostics said,
-          what is provably fixed, what part of which item is not, any reply
+          the exact test commands run and their result, what is provably fixed, what part of which item is not, any reply
           a review comment should get, and any new problem found,
         - the instruction not to run git, not to commit, not to touch gh: the
           coordinator commits that item the moment the agent reports, before the
@@ -384,7 +390,7 @@ _: {
 
         This is a loop that runs during the sweep, not a closing stage: an agent
         reports, its diff is reviewed, its item is committed and closed, and the
-        next item carries on from there. Commit each item as its own logical
+        next item carries on from there. Nothing is pushed in this loop. Commit each item as its own logical
         change, the rationale in the message, and name what it closes in the
         body.
 
@@ -432,20 +438,20 @@ _: {
 
         **CI failures.** Reference the failed run URL in the commit body.
 
-        ## 8. Verify once per repository, push, watch
+        ## 8. Push at the very end, watch
 
         Pushing is the only thing that waits for the whole repository; the
         commits themselves are already made, one per item, as those items
-        finished. With every selected item in a repository committed, run the
-        gates that repository declares — formatter, linter, typecheck, and the
-        tests for the packages touched, scoped to what changed — once. Fix what
-        they surface in follow-up commits, each naming the item it belongs to,
-        then push each branch once.
+        finished. Do not run the full test suite or the repository's gates
+        before pushing: each item was verified by its targeted tests, and CI
+        runs the rest. With every selected item in a repository committed,
+        push each branch once.
 
         A push is not the end. Watch the runs it starts
         (`gh run watch <id> -R <repo> --exit-status`, in the background, all
         repositories at once) and treat a red result as unfinished work on the
-        same item. Merge only what the user allowed, only once its checks are
+        same item: fix it with a targeted test, commit it naming the item, and
+        push again. Merge only what the user allowed, only once its checks are
         green:
 
         ```sh
@@ -477,7 +483,8 @@ _: {
         - blocked on the user — item, the exact action needed (rotate this
           secret, renew that token, change this setting)
         - filed — number, one line
-        - verification — the gates run, the pushes, and the CI result of each
+        - verification — the targeted tests run per item, the pushes, and the
+          CI result of each
         - not scanned — repositories where a scanner was off or not permitted
 
         Anything left open because it was not selected, or because the run ran
@@ -514,9 +521,14 @@ _: {
         - **Commits.** One commit per item, made as that item is finished —
           step 7 is a loop that runs through the sweep, not a single commit at
           the end of it — with `Closes #<n>` or `Refs #<n>` in the body.
-          Committing locally needs no permission and happens whether or not the
-          run pushes, and an interrupted run has to leave behind every item it
-          had already finished.
+          Committing locally needs no permission, and an interrupted run has to
+          leave behind every item it had already finished.
+        - **Tests.** Only the tests covering the changed code, at the narrowest
+          scope the runner offers. Never the full suite and never the
+          repository-wide gates (`just check`, `make ci`, `nix flake check`),
+          neither per item nor at the end; CI runs those after the push.
+        - **Push.** Once, at the very end, after every selected item is
+          committed. Nothing is pushed while the sweep is still running.
       '';
       skills = {
         data-access = dataAccessSkill;
