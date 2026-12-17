@@ -47,10 +47,10 @@
         ggb = "treeman git pull --base — pull the origin branch the current branch was forked off";
         gl = "treeman git log — interactive log (cherry-pick/revert/copy)";
         gsp = "treeman git stash pop — pick a stash to pop";
-        gwt = "treeman go — cd to a worktree, creating it if needed (`-` toggles previous)";
+        gwt = "treeman go — cd to a worktree, creating it if needed (no arg: picker, ctrl+c creates; `-` previous; ls; rm)";
         gwtd = "treeman worktree delete — remove a worktree (picker with no arg)";
-        gwte = "treeman go main — cd to the main worktree (keeps this worktree)";
-        gwtc = "treeman go main + worktree delete — cd to the main worktree and drop the one you left if clean";
+        gwte = "gwt main — cd to the main worktree (keeps this worktree)";
+        gwtc = "gwt rm — cd to the main worktree and drop the one you left if clean";
       };
 
       launcherBindings = lib.filter (b: launchers ? ${b.launcher}) [
@@ -107,24 +107,12 @@
             gd()  { treeman git diff --pick "$@"; }
             gcd() { treeman git diff --pick --patch "$@"; }
 
-            _treeman_go() { local p; p=$(treeman go "$@") && [[ -n $p ]] && cd -- "$p"; }
+            source ${treemanShim}
 
-            gcb() { _treeman_go "$@"; }
-            gwt() { _treeman_go "$@"; }
-            gwte() { _treeman_go main; }
-
+            gcb() { gwt "$@"; }
+            gwte() { gwt main; }
+            gwtc() { gwt rm "$@"; }
             gwtd() { treeman worktree delete "$@"; }
-
-            gwtc() {
-              local main left
-              main=$(treeman go main) || return
-              left=$(treeman go .) || return
-              if [[ $left == "$main" ]]; then
-                print -u2 "gwtc: already in the main worktree"
-                return 1
-              fi
-              cd -- "$main" && treeman worktree delete "$left" "$@"
-            }
           ''}
 
           ${lib.optionalString (!onAndroid) ''
@@ -350,6 +338,12 @@
           zsh -c 'zcompile $out/${p.name}/${p.file}'
         '') pluginSpecs
       );
+
+      treemanShim = pkgs.runCommandLocal "treeman-shim-gwt.zsh" { } ''
+        ${
+          lib.getExe' inputs.treeman.packages.${pkgs.stdenv.hostPlatform.system}.treeman "treeman"
+        } shell-init zsh --name gwt > $out
+      '';
 
       zshCompletions = pkgs.runCommandLocal "stubbe-zsh-completions" { } ''
         dir=$out/share/zsh/site-functions
