@@ -10,6 +10,9 @@ _: {
         ## Communication
 
         - Always write in English, even when the ticket, PR, or user input is in another language. This applies to PR descriptions, commit messages, and documentation.
+        - **Plain prose.** No filler or puffery: "robust", "seamless", "comprehensive", "leverage", "ensure", "This change...", "In summary", "It's worth noting". State the fact and stop.
+        - **Short PR descriptions and commit bodies.** Say what changed and why in a few lines. No template sections with nothing to say (Overview, Changes, Testing, Impact), and no file-by-file retelling of the diff.
+        - **Docs follow behaviour.** Create or update a README or docs only when the change alters something their reader would notice. Never create summary, notes or report files nobody asked for.
 
         ## Before writing
 
@@ -33,6 +36,8 @@ _: {
         - **No speculative generality.** DRY means unifying what already repeats, not adding knobs, plugin points or abstraction layers for hypothetical futures.
         - **Pure core, effects at the edges.** Keep logic in pure functions over immutable data; push I/O, time, randomness and global state to the outermost layer.
         - **Minimal dependencies.** Prefer the standard library and dependencies already in the project. Never add a package for something trivial.
+        - **No defensive noise.** No null checks, try/catch, type guards or `isinstance`/`typeof` checks for cases the types or the callers already rule out. Validate once at the boundary and trust the parsed value after that.
+        - **No ceremony.** No wrapper that only forwards to one call, no single-use helper that merely names one line, no `utils`/`helpers`/`common` dumping ground, no manager, handler or service class with one method. Inline it, or put it in the module that owns the concept.
         - **Flat control flow.** Guard clauses and early returns over nested conditionals; composition over inheritance.
         - **Honest signatures.** No boolean or mode-flag parameters that switch behaviour: make separate functions or take an enum. More than three or four parameters, or the same group of parameters travelling together, is a missing type. Functions return values instead of mutating their arguments.
         - **Talk to neighbours, not strangers.** Do not reach through chains of objects (`a.b().c.d`) or into another module's internals; ask the owner for what you need, and move logic to the data it uses.
@@ -69,6 +74,87 @@ _: {
 
         ## Data access
 
+        Before writing or changing any query to a database, search index, cache or other data store, load and follow the `data-access` skill.
+
+        ## Style
+
+        - **No comments.** Never leave comments in code unless the user specifically asks for them, or the reasoning behind the code genuinely cannot be conveyed by the code itself (a non-obvious external constraint, a workaround for an upstream bug). Code must otherwise stand on its own through naming and structure. Functional directives (lint disables, pragmas) are allowed. All other rationale goes in the commit message or the response, never in the source.
+        - Match the surrounding code's idiom, formatting and conventions. Where code you touch contradicts the principles above, fix it.
+        - Run the project's formatter, linter and type checker, and keep them clean.
+        - **Shell scripts.** `set -euo pipefail`, quote every expansion, `shell-lsp check` clean.
+        - **No debugging leftovers.** Remove stray prints, commented-out code and temporary files before finishing.
+        - **No narration.** No log lines announcing entry and exit (`Starting X`, `Finished X`), no banner or section-divider comments, no docstrings that restate the signature.
+        - **No decoration.** No emoji, ASCII art or celebratory output (`Success!` banners) in code, CLI output, logs or scripts.
+        - **No drive-by churn.** Do not reformat, reorder imports or restyle lines the change has no reason to touch. A structural refactor the task needs is not churn.
+
+        ### Slop, by example
+
+        A comment that restates the code goes; the code stays:
+
+        ```
+        // increment the retry counter
+        retries += 1
+        ```
+
+        becomes `retries += 1`.
+
+        A guard against a state the type already excludes goes, and so does the catch that hides a failure:
+
+        ```ts
+        function loadUser(id: UserId): User {
+          if (!id) throw new Error("id is required");
+          try {
+            return repo.find(id);
+          } catch (error) {
+            console.log("Failed to load user", error);
+            return null;
+          }
+        }
+        ```
+
+        becomes `const loadUser = (id: UserId): User => repo.find(id);`, or no function at all when callers can call `repo.find` themselves.
+
+        A PR description that reads like a brochure:
+
+        > ## Overview
+        > This PR introduces a robust and comprehensive retry mechanism that ensures seamless uploads.
+
+        becomes:
+
+        > Retry uploads once on 503: the CDN returns it during deploys and the client gave up on the first one.
+
+        ## Running commands
+
+        Hooks block wildcard `rm` and `pgrep -f` wait loops before they run; their message names the alternative.
+
+        - **Reap background work.** Stop every background command, monitor and wait loop you started before you report; nothing of yours outlives the task. Stop sub-agents once their final report is in.
+        - **Worktrees live inside the repo.** Create every git worktree under the repo's own `.worktrees/<branch>` directory (e.g. `.worktrees/feature/KON-123-x`), never as a sibling directory next to the repo.
+
+        ## Verification
+
+        - Build, test and exercise the change before calling it done. Say plainly what was verified and what was not.
+        - Tests assert behaviour, not implementation. Add a test for every bug fixed.
+        - **Tests that test something.** Never mock the unit under test, and no test whose only assertion is that a mock was called. Cases that differ only in their inputs become one table-driven test, not copies.
+        - **Never cheat a check.** Do not weaken, skip or delete a test, special-case test inputs, or update expected output to match broken behaviour. A failing check means the code is wrong until proven otherwise.
+        - **No placeholders.** No TODOs, stubs, "simplified versions", mock data in production paths or unimplemented branches. Finish the whole thing, or state plainly what is missing.
+        - **Self-review the diff.** Before reporting, read the whole diff against the Design rules: nothing it adds restates a literal, type, rule or structure that already exists elsewhere, no type or kind branch is duplicated, each new unit has one responsibility, interfaces are narrow, and effects are injected. Fix every violation before calling the work done.
+
+        ## Scope and commits
+
+        - Refactor whatever the task needs. Report unrelated problems you notice instead of silently fixing them.
+        - One logical change per commit. The message explains why, since the source carries no comments.
+        - **Commit as the work lands.** Each logical change is committed the moment it is finished, naming in the body the issue, PR, alert or failed run it closes (`Closes #N`, `Refs #N`, the URL), instead of collecting the session's work into one commit at the end. Committing locally needs no permission and happens whether or not anything will be pushed. Never wait for the user to ask for it.
+        - **No attribution.** Never add commit trailers, PR lines, footers or annotations crediting yourself, this tool, or a session: no `Co-Authored-By`, no `Claude-Session`, no session URLs, no generated-with lines. Commit messages and PR descriptions carry the change and its rationale only.
+      '';
+
+      dataAccessSkill = ''
+        ---
+        name: data-access
+        description: Rules for every query to a database, search index, cache or other data store - indexes, query plans, sargable predicates, N+1, pagination, bulk writes and online schema changes. Use whenever writing, changing or reviewing SQL, ORM or query-builder calls, migrations, indexes, or reads and writes against Redis, DynamoDB, Mongo, Elasticsearch or similar stores.
+        ---
+
+        # Data access
+
         Always, not only on known hot paths: every query to a database, search index, cache or other data store is written for production volume, never for the size of the test fixture. A query that works today and scans tomorrow is a bug.
 
         - **Every query is served by an index.** Before writing or changing a query, name the index that serves its filter, join, sort and grouping columns, respecting leftmost-prefix order. If none exists, add it in the same change as a migration. A full scan is acceptable only on a table that is provably small and bounded, and you say so.
@@ -84,36 +170,6 @@ _: {
         - **Non-relational stores too.** Design keys and secondary indexes from the access patterns. No `KEYS`, DynamoDB `Scan`, unindexed Mongo queries or unbounded range reads on request paths.
         - **Schema changes are online.** Build indexes without blocking writes (`CREATE INDEX CONCURRENTLY`, online DDL), avoid table-rewriting `ALTER`s on large tables, and backfill in bounded batches.
         - **Lock the plan in.** For hot-path queries, add a test that asserts the plan uses the intended index, so a regression to a scan fails CI.
-
-        ## Style
-
-        - **No comments.** Never leave comments in code unless the user specifically asks for them, or the reasoning behind the code genuinely cannot be conveyed by the code itself (a non-obvious external constraint, a workaround for an upstream bug). Code must otherwise stand on its own through naming and structure. Functional directives (lint disables, pragmas) are allowed. All other rationale goes in the commit message or the response, never in the source.
-        - Match the surrounding code's idiom, formatting and conventions. Where code you touch contradicts the principles above, fix it.
-        - Run the project's formatter, linter and type checker, and keep them clean.
-        - **Shell scripts.** `set -euo pipefail`, quote every expansion, `shell-lsp check` clean.
-        - **No debugging leftovers.** Remove stray prints, commented-out code and temporary files before finishing.
-
-        ## Running commands
-
-        - **No wildcard `rm`.** Never `rm dir/*`, `rm -f *.log` or `cd dir; rm ...`: they stop on a manual approval prompt. Empty a directory with `find /absolute/path -mindepth 1 -delete`; delete single files by their full absolute path.
-        - **No `pgrep -f` wait loops.** `until ! pgrep -f <pattern>` matches its own command line and never ends. Wait with `wait`, `tail --pid=N -f /dev/null`, a run-status query, or the tool's background-completion notification.
-        - **Reap background work.** Stop every background command, monitor and wait loop you started before you report; nothing of yours outlives the task. Stop sub-agents once their final report is in.
-        - **Worktrees live inside the repo.** Create every git worktree under the repo's own `.worktrees/<branch>` directory (e.g. `.worktrees/feature/KON-123-x`), never as a sibling directory next to the repo.
-
-        ## Verification
-
-        - Build, test and exercise the change before calling it done. Say plainly what was verified and what was not.
-        - Tests assert behaviour, not implementation. Add a test for every bug fixed.
-        - **Never cheat a check.** Do not weaken, skip or delete a test, special-case test inputs, or update expected output to match broken behaviour. A failing check means the code is wrong until proven otherwise.
-        - **No placeholders.** No TODOs, stubs, "simplified versions", mock data in production paths or unimplemented branches. Finish the whole thing, or state plainly what is missing.
-        - **Self-review the diff.** Before reporting, read the whole diff against the Design rules: nothing it adds restates a literal, type, rule or structure that already exists elsewhere, no type or kind branch is duplicated, each new unit has one responsibility, interfaces are narrow, and effects are injected. Fix every violation before calling the work done.
-
-        ## Scope and commits
-
-        - Refactor whatever the task needs. Report unrelated problems you notice instead of silently fixing them.
-        - One logical change per commit. The message explains why, since the source carries no comments.
-        - **Commit as the work lands.** Each logical change is committed the moment it is finished, naming in the body the issue, PR, alert or failed run it closes (`Closes #N`, `Refs #N`, the URL), instead of collecting the session's work into one commit at the end. Committing locally needs no permission and happens whether or not anything will be pushed. Never wait for the user to ask for it.
-        - **No attribution.** Never add commit trailers, PR lines, footers or annotations crediting yourself, this tool, or a session: no `Co-Authored-By`, no `Claude-Session`, no session URLs, no generated-with lines. Commit messages and PR descriptions carry the change and its rationale only.
       '';
 
       allIssuesSkill = ''
@@ -463,6 +519,7 @@ _: {
           had already finished.
       '';
       skills = {
+        data-access = dataAccessSkill;
         issues = issuesSkill;
         all-issues = allIssuesSkill;
       };
