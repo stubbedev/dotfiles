@@ -32,7 +32,7 @@
       gitShorthandDocs = {
         gcm = "treeman git commit — auto ticket prefix; trailing \\ opens editor";
         gp = "treeman git push — warns on protected/diverged branches";
-        gcb = "treeman git switch — checkout/create branch, worktree-aware (cd)";
+        gcb = "treeman go — cd to a branch's worktree, creating it if needed";
         ga = "treeman git add — interactive stage picker";
         gsd = "treeman git diff — working-tree diff";
         gd = "treeman git diff --pick — three-dot diff vs a picked branch";
@@ -47,10 +47,10 @@
         ggb = "treeman git pull --base — pull the origin branch the current branch was forked off";
         gl = "treeman git log — interactive log (cherry-pick/revert/copy)";
         gsp = "treeman git stash pop — pick a stash to pop";
-        gwt = "treeman worktree switch — switch/create a branch worktree (cd; `-` toggles previous)";
+        gwt = "treeman go — cd to a worktree, creating it if needed (`-` toggles previous)";
         gwtd = "treeman worktree delete — remove a worktree (picker with no arg)";
-        gwte = "treeman worktree back — cd to main repo root (keeps the worktree)";
-        gwtc = "treeman worktree back --remove — cd to main root and drop the exited worktree if clean";
+        gwte = "treeman go main — cd to the main worktree (keeps this worktree)";
+        gwtc = "treeman go main + worktree delete — cd to the main worktree and drop the one you left if clean";
       };
 
       launcherBindings = lib.filter (b: launchers ? ${b.launcher}) [
@@ -107,20 +107,24 @@
             gd()  { treeman git diff --pick "$@"; }
             gcd() { treeman git diff --pick --patch "$@"; }
 
-            gcb() { local p; p=$(treeman git switch "$@") && [[ -n $p ]] && cd "$p"; }
+            _treeman_go() { local p; p=$(treeman go "$@") && [[ -n $p ]] && cd -- "$p"; }
 
-            gwt() {
-              if [[ $1 == - ]]; then
-                local p; p=$(treeman worktree prev) && [[ -n $p ]] && cd "$p"
-                return
-              fi
-              local p; p=$(treeman worktree switch "$@") && [[ -n $p ]] && cd "$p"
-            }
+            gcb() { _treeman_go "$@"; }
+            gwt() { _treeman_go "$@"; }
+            gwte() { _treeman_go main; }
 
             gwtd() { treeman worktree delete "$@"; }
 
-            gwte() { local p; p=$(treeman worktree back)                && cd "''${p%%$'\n'*}"; }
-            gwtc() { local p; p=$(treeman worktree back --remove --force) && cd "''${p%%$'\n'*}"; }
+            gwtc() {
+              local main left
+              main=$(treeman go main) || return
+              left=$(treeman go .) || return
+              if [[ $left == "$main" ]]; then
+                print -u2 "gwtc: already in the main worktree"
+                return 1
+              fi
+              cd -- "$main" && treeman worktree delete "$left" "$@"
+            }
           ''}
 
           ${lib.optionalString (!onAndroid) ''
