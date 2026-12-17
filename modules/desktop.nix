@@ -98,5 +98,6 @@ in
           "x-scheme-handler/file" = fileManager;
         };
       };
+      xdg.configFile."mimeapps.list".force = true;
     };
 }
