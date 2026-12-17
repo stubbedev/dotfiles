@@ -1142,11 +1142,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797296066,
-        "narHash": "sha256-vPtowFsqxJD8sI+TSULRHwTNUgYN5EvoJ6KcQViOLQc=",
+        "lastModified": 1797514726,
+        "narHash": "sha256-Q/N4e6mmw8eFfAbouKG3KY9Ss8NgGDZ5HKbudEAUuiM=",
         "owner": "stubbedev",
         "repo": "treeman",
-        "rev": "1f4879f330986edeb0b248d4a935908914037949",
+        "rev": "7f6dd7433efd8aa3a302489785b1af490659d9c2",
         "type": "github"
       },
       "original": {
