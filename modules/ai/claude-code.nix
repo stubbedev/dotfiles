@@ -84,6 +84,7 @@ _: {
           modelSettings.${model}.effortLevel = "medium";
           switchModelsOnFlag = false;
           agentPushNotifEnabled = true;
+          hooks = config.stubbe.agentHooks.claude;
           permissions.defaultMode = "bypassPermissions";
           skipDangerousModePermissionPrompt = true;
         }

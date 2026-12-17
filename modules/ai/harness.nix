@@ -211,6 +211,8 @@
 
           lsp = config.stubbe.lsp.clients.harness;
 
+          hooks = config.stubbe.agentHooks.harness;
+
           # Full trust: the fork removed the permission system outright (and
           # with it the `permissions.allowed_tools` this block used to set), so
           # there is nothing left to configure here.
