@@ -15,7 +15,7 @@ _: {
     lib.mkIf config.features.desktop {
       programs.btop = {
         enable = true;
-        package = pkgs.btop-cuda;
+        package = pkgs.btop-rocm;
 
         themes.${themeName} = lib.concatStringsSep "\n" (
           lib.mapAttrsToList (key: value: ''theme[${key}]="${value}"'') {

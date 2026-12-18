@@ -133,12 +133,12 @@ that the reference home's commands reach `phix help`.
 
 | Host      | Hardware                     | Disk                                          |
 | --------- | ---------------------------- | --------------------------------------------- |
-| `desktop` | NVIDIA                       | btrfs, root rolled back on every boot         |
+| `desktop` | AMD Radeon (RDNA4)           | btrfs, root rolled back on every boot         |
 | `laptop`  | ThinkPad X1 Carbon (battery) | LUKS2 + btrfs, root rolled back on every boot |
 
 The attribute name doubles as the machine's LAN name (`desktop.local`,
 `laptop.local`), and the facts a host sets (`host.battery`,
-`host.graphicsNvidia`, …) reach its home-manager half unchanged.
+`host.luks`, …) reach its home-manager half unchanged.
 
 The disk layout is derived from the host flags in `config.stubbe.storage`
 (`modules/storage.nix`), which both the mounts and the installer read:

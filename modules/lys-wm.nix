@@ -59,7 +59,7 @@ _: {
       resizeSubmap = "resize_mode";
 
       outputDefaults = {
-        vrr = "off";
+        vrr = "fullscreen";
       };
 
       settings = {
@@ -67,12 +67,6 @@ _: {
           GDK_BACKEND = "wayland";
           ELECTRON_OZONE_PLATFORM_HINT = "auto";
           TERMINAL = "ghostty";
-        }
-        // lib.optionalAttrs config.host.graphicsNvidia {
-          __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-          LIBVA_DRIVER_NAME = "nvidia";
-          MOZ_DISABLE_RDD_SANDBOX = "1";
-          NVD_BACKEND = "direct";
         };
 
         borders.active = "mauve";

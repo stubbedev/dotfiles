@@ -11,15 +11,6 @@ let
       '';
     };
 
-    graphicsNvidia = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        The machine's display GPU is NVIDIA. The one GPU decision a host
-        makes; modules/graphics.nix selects the nvidia driver stack from it.
-      '';
-    };
-
     battery = lib.mkOption {
       type = lib.types.bool;
       default = false;
