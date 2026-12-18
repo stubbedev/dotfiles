@@ -20,7 +20,10 @@
           emulatedSystems = [ "aarch64-linux" ];
         };
 
-        hardware.amdgpu.overdrive.enable = true;
+        hardware.amdgpu = {
+          overdrive.enable = true;
+          opencl.enable = true;
+        };
         services.lact.enable = true;
 
         environment.systemPackages = [ pkgs.eden ];
