@@ -11,11 +11,22 @@ _: {
 
       themeName = "catppuccin-mocha";
       themePath = "${config.xdg.configHome}/btop/themes/${themeName}.theme";
+
+      rocm-smi = pkgs.rocmPackages.rocm-smi.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/rocm_smi.cc \
+            --replace-fail '"/usr/share/hwdata/pci.ids"' '"${pkgs.hwdata}/share/hwdata/pci.ids"'
+        '';
+      });
     in
     lib.mkIf config.features.desktop {
       programs.btop = {
         enable = true;
-        package = pkgs.btop-rocm;
+        package = pkgs.btop-rocm.override {
+          rocmPackages = pkgs.rocmPackages // {
+            inherit rocm-smi;
+          };
+        };
 
         themes.${themeName} = lib.concatStringsSep "\n" (
           lib.mapAttrsToList (key: value: ''theme[${key}]="${value}"'') {
