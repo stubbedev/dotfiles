@@ -57,8 +57,40 @@ in
         inherit (account) id;
         provider = mailProviders.${account.id} or "generic";
       }) config.services.lys-mail.accounts;
+
+      aiProvider = "opencode-go";
+      aiTokenSecret = "opencode-api-token";
+
+      storeAIKey = pkgs.stubbe.bashApp {
+        name = "lys-shell-store-ai-key";
+        runtimeInputs = [ pkgs.libsecret ];
+        text = ''
+          token=$(< ${lib.escapeShellArg config.sops.secrets.${aiTokenSecret}.path})
+          printf '%s' "$token" | secret-tool store \
+            --label=${lib.escapeShellArg "lys-shell AI: ${aiProvider}"} \
+            xdg:schema dev.stubbe.lys.Launcher.AI \
+            provider ${lib.escapeShellArg aiProvider}
+        '';
+      };
     in
     lib.mkIf config.features.lys {
+      sops.secrets.${aiTokenSecret} = pkgs.stubbe.secret { name = aiTokenSecret; };
+
+      systemd.user.services.lys-shell-ai-key = {
+        Unit = {
+          Description = "Store the launcher AI key from sops in the Secret Service for lys-shell";
+          After = [ "sops-nix.service" ];
+          Wants = [ "sops-nix.service" ];
+          Before = [ "lys-shell.service" ];
+        };
+        Service = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = lib.getExe storeAIKey;
+        };
+        Install.WantedBy = [ "lys-shell.service" ];
+      };
+
       programs.lys-shell.settings = lib.recursiveUpdate loginScreenSettings {
         idle.suspend-action = config.host.sleepVerb;
 
@@ -118,6 +150,24 @@ in
               "keywords"
             ];
             show-actions = true;
+          };
+          search.ai = {
+            provider = aiProvider;
+            providers.${aiProvider} = {
+              type = "openai-compat";
+              base-url = "https://opencode.ai/inference/go/openai/v1";
+              default-model = "deepseek-v4.1-flash";
+              models = [
+                {
+                  id = "deepseek-v4.1-flash";
+                  context-limit = 1000000;
+                  capabilities = [
+                    "tools"
+                    "vision"
+                  ];
+                }
+              ];
+            };
           };
         };
 
