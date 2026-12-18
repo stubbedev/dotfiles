@@ -8,11 +8,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797534088,
-        "narHash": "sha256-cyz/nLWeRyt9jZcUzV2cZU4MLagfvnQyKjFnkc4Azb0=",
+        "lastModified": 1797600816,
+        "narHash": "sha256-w/dH4Uzt0ypRGBcsXFR01zXPpxtxylFTApEk2jZnuFs=",
         "owner": "sadjow",
         "repo": "claude-code-nix",
-        "rev": "38f4e92c45b4a8d05ca9b65ae5a55dad4ab95159",
+        "rev": "699cec21c3ebc9c7f02fbd86d961716dfbcbb38b",
         "type": "github"
       },
       "original": {
@@ -504,11 +504,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1792739756,
-        "narHash": "sha256-s0TeXWG5Ci75Y/Hzon0Z7NrN/fG773Rc54/z6oPFszQ=",
+        "lastModified": 1797613556,
+        "narHash": "sha256-lKaNbpmwVoKm6Red1AC3L2KWmRzlu0KhtDoz3nF4Xxk=",
         "owner": "nix-community",
         "repo": "impermanence",
-        "rev": "fa627f4c8b8e92f58f58a73d99ee4e1304e64eb2",
+        "rev": "2d2055b71d42671d37737ca52deb45851d4ed51b",
         "type": "github"
       },
       "original": {
@@ -1174,11 +1174,11 @@
     "tusk-php": {
       "flake": false,
       "locked": {
-        "lastModified": 1797524737,
-        "narHash": "sha256-Ochg0cbazU+bcOBjj2HWT06Ngnd9cTSFq92V6hUCT24=",
+        "lastModified": 1797610201,
+        "narHash": "sha256-37ocJm1MEjFpAmBvtMLtmmphNA01Il97pGM2e6/9Nj0=",
         "owner": "Tusk-PHP",
         "repo": "lsp",
-        "rev": "756f91179c012c9afbbff2ac995b68a7f3270d26",
+        "rev": "fdd3d4df19fd758a139977fa06600034a6e0c23f",
         "type": "github"
       },
       "original": {
