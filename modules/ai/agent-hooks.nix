@@ -80,7 +80,7 @@ _: {
           case "$file_name" in
             makefile | gnumakefile | justfile | dockerfile | containerfile | .envrc) comment_marker='#' ;;
             *.c | *.h | *.cc | *.cpp | *.hpp | *.cs | *.go | *.java | *.js | *.jsx | *.mjs | *.cjs | *.ts | *.tsx | *.mts | *.cts | *.rs | *.swift | *.kt | *.kts | *.scala | *.dart | *.zig | *.jsonc | *.proto | *.groovy) comment_marker='//|/\*|^\s*\*(\s|/|$)' ;;
-            *.php) comment_marker='//|#|/\*' ;;
+            *.php) comment_marker='//|#(?!\[)|/\*' ;;
             *.css | *.scss | *.less) comment_marker='/\*' ;;
             *.html | *.xml | *.vue | *.svelte | *.astro) comment_marker='<!--|//|/\*' ;;
             *.nix) comment_marker='#|/\*' ;;
@@ -98,7 +98,7 @@ _: {
 
           comment_lines=""
           if [[ -n "$comment_marker" ]]; then
-            comment_lines=$(matching -e "^\s*($comment_marker)|\s($comment_marker)(\s|\$)" <<<"$added_lines" | matching -v -e "$functional_directive")
+            comment_lines=$(matching -P -e "^\s*($comment_marker)|\s($comment_marker)(\s|\$)" <<<"$added_lines" | matching -v -e "$functional_directive")
           fi
           marker_lines=$(matching -e '\b(TODO|FIXME|XXX|HACK)\b' -e '\p{Emoji_Presentation}|\p{Extended_Pictographic}\x{FE0F}' <<<"$added_lines")
           findings=$(printf '%s\n%s\n' "$comment_lines" "$marker_lines" | awk 'NF && !seen[$0]++')
