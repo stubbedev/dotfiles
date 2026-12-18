@@ -32,7 +32,7 @@
       gitShorthandDocs = {
         gcm = "treeman git commit — auto ticket prefix; trailing \\ opens editor";
         gp = "treeman git push — warns on protected/diverged branches";
-        gcb = "treeman go — cd to a branch's worktree, creating it if needed";
+        gcb = "treeman git switch — switch the current worktree to a branch, creating it if missing (no arg: picker)";
         ga = "treeman git add — interactive stage picker";
         gsd = "treeman git diff — working-tree diff";
         gd = "treeman git diff --pick — three-dot diff vs a picked branch";
@@ -44,7 +44,7 @@
         gcs = "treeman git stash clear — drop the entire stash stack";
         gw = "treeman git wipe — stash + drop local changes (--all clears stack)";
         ggo = "treeman git pull --pick — pull a selected origin branch";
-        ggb = "treeman git pull --base — pull the origin branch the current branch was forked off";
+        ggb = "treeman git pull --base — pull the origin branch the current branch was forked off (inferred from history when unrecorded)";
         gl = "treeman git log — interactive log (cherry-pick/revert/copy)";
         gsp = "treeman git stash pop — pick a stash to pop";
         gwt = "treeman go — cd to a worktree, creating it if needed (no arg: picker, ctrl+c creates; `-` previous; ls; rm)";
@@ -102,6 +102,7 @@
             alias gw='treeman git wipe'
             alias ggo='treeman git pull --pick'
             alias ggb='treeman git pull --base'
+            alias gcb='treeman git switch'
             alias gl='treeman git log'
 
             gd()  { treeman git diff --pick "$@"; }
@@ -109,7 +110,6 @@
 
             source ${treemanShim}
 
-            gcb() { gwt "$@"; }
             gwte() { gwt main; }
             gwtc() { gwt rm "$@"; }
             gwtd() { treeman worktree delete "$@"; }
