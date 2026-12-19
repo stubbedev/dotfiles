@@ -952,11 +952,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797704858,
-        "narHash": "sha256-7dYWDRbvcW1BP13urh9rhW6n8bPjZGQOdaIQjyxGyIc=",
+        "lastModified": 1797713213,
+        "narHash": "sha256-r5c3t4FVz/GyIsOm3EmUX8GWrecAz9AVD0ZEFJ0zn1g=",
         "owner": "stubbedev",
         "repo": "phix",
-        "rev": "cce92f97eac2842d8cfcf819db9bf05153103f8d",
+        "rev": "d47095d58c4efa580e6dbf47384e5f28e70a95b5",
         "type": "github"
       },
       "original": {
