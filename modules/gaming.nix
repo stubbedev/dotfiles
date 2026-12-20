@@ -92,19 +92,25 @@ _: {
           console = "series-x";
           first_person = true;
         };
-        graphics.preset = "ps5_pro";
+        graphics.preset = "series_x";
         display = {
           output = "2560x1440";
           fullscreen = true;
+          refresh_slots = true;
           upscaler = "fsr4";
-          upscaler_quality = "quality";
+          upscaler_quality = "balanced";
           fsr4_model = "auto";
+          fsr_sharpness = 0.1;
           frame_generation = "fsr";
           frame_generation_frames = 2;
           frame_generation_guard = true;
           fsr_paced = true;
+          advanced_graphics = true;
           fast_shaders = true;
           perf_hud = "mini";
+          load_ray_tracing = true;
+          ray_tracing = "on";
+          radiance_cache = true;
         };
         run = {
           precompile = "all";
