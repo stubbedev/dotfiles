@@ -84,6 +84,7 @@ in
     lib.mkIf config.features.desktop {
       home.packages = [
         pkgs.ddcutil
+        pkgs.xournalpp
       ]
       ++ lib.optionals config.features.slack [
         (pkgs.stubbe.wrapPackage {
