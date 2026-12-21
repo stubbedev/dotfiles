@@ -15,6 +15,7 @@ in
       "shell-lsp"
       "srv"
       "claude-code"
+      "tusk-php"
       "xilo"
     ]
     // {
@@ -50,24 +51,6 @@ in
             ''
               install -Dm555 ${inputs.yayamlls}/yayamlls $out/bin/yayamlls
             '';
-      };
-
-      tusk-php = final: _prev: {
-        tusk-php = final.buildGoModule {
-          pname = "tusk-php";
-          version = "0-unstable-${inputs.tusk-php.shortRev}";
-          src = inputs.tusk-php;
-          vendorHash = "sha256-5sBoIzkIwL0sWVp3/Jc49YvFWk1U35hsK7Co/zypYjY=";
-          subPackages = [ "cmd/tusk-php" ];
-          env.CGO_ENABLED = 0;
-          ldflags = [
-            "-s"
-            "-w"
-            "-X main.version=${inputs.tusk-php.shortRev}"
-          ];
-          doCheck = false;
-          meta.mainProgram = "tusk-php";
-        };
       };
 
       tmux-socket-activation-stdin = _final: prev: {

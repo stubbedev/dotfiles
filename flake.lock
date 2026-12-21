@@ -1172,7 +1172,14 @@
       }
     },
     "tusk-php": {
-      "flake": false,
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
       "locked": {
         "lastModified": 1797787064,
         "narHash": "sha256-NX2TYmsAVuSNC9SI47BxpA5ewQD5KvVpZfCs92M7tH0=",

@@ -48,7 +48,10 @@
     };
     tusk-php = {
       url = "github:Tusk-PHP/lsp";
-      flake = false;
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+      };
     };
     phix = {
       url = "github:stubbedev/phix";
