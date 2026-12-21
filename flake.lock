@@ -1181,11 +1181,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797787064,
-        "narHash": "sha256-NX2TYmsAVuSNC9SI47BxpA5ewQD5KvVpZfCs92M7tH0=",
+        "lastModified": 1797839369,
+        "narHash": "sha256-GtuNDX1UrcApqg/AF2sPHglPhLlIuf3+cW8vAXZOPsE=",
         "owner": "Tusk-PHP",
         "repo": "lsp",
-        "rev": "f42beeb20d144fd6cf7f57a57f4ca5a2d1627209",
+        "rev": "bd3b7c32d2c5beb3782c4c1bc7a5859af3422efe",
         "type": "github"
       },
       "original": {
