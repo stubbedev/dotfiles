@@ -23,6 +23,10 @@ let
       description = "Docker: virtualisation.docker, the client tools and a weekly image prune.";
       profiles = workstation;
     };
+    incus = {
+      description = "Incus with KVM: a NAT bridge and a dir storage pool from a preseed, plus `vm <image> [incus launch flags]` for a throwaway VM from the images: remote that is deleted when its shell exits. Turns on the nftables firewall backend.";
+      profiles = workstation;
+    };
     peers = {
       description = "srv LAN peer discovery: announce the host as `<flakeAttr>.home.arpa` and reach the other lanHosts by name over ssh. The srv daemon runs it where features.srv is on; elsewhere (the phone) a login shell starts `srv peer run`.";
       profiles = everywhere;

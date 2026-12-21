@@ -83,7 +83,8 @@
           ++ lib.optionals features.docker [
             "/var/lib/docker"
             "/var/lib/containerd"
-          ];
+          ]
+          ++ lib.optional features.incus "/var/lib/incus";
           files = [ "/etc/machine-id" ];
         };
       };
