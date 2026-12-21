@@ -15,6 +15,7 @@ in
         enable = true;
         package = incusPackage pkgs;
         preseed = {
+          config."images.remote_cache_expiry" = "3";
           networks = [
             {
               name = bridge;
