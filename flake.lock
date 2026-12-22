@@ -1065,11 +1065,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797859190,
-        "narHash": "sha256-QjPuNUz5H4go7zizXEPswAzdZhZh9M9kxcRLVh5DUBA=",
+        "lastModified": 1797880934,
+        "narHash": "sha256-PXcSJjaRRPC0jI9oYL0cgUkm5zleJIuwqDj8XXtxPgI=",
         "owner": "stubbedev",
         "repo": "shell-lsp",
-        "rev": "d1c9b548b7ebb93b88e26d007bc70b4a2eec6525",
+        "rev": "2599dc2a60300399379bd993f9547d64ac446263",
         "type": "github"
       },
       "original": {
@@ -1142,11 +1142,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797873318,
-        "narHash": "sha256-lr7yPEOIuPexyHQPdiQ0YfFnsaUct5joczuznkNpVXE=",
+        "lastModified": 1797880933,
+        "narHash": "sha256-4vY2Xk7NtbtU0u+NNQy8EEVhqaXEt7k0BiBHS9QGlio=",
         "owner": "stubbedev",
         "repo": "treeman",
-        "rev": "c8aaea2058a51d195f77ae77f8a5c6324e74ee47",
+        "rev": "7e73110ac04cc696a5848896ffdde6d55d04ec47",
         "type": "github"
       },
       "original": {
