@@ -125,7 +125,7 @@ _: {
 
         ## Running commands
 
-        Hooks block wildcard `rm` and `pgrep -f` wait loops before they run; their message names the alternative.
+        Hooks block wildcard `rm`, `rm` of unguarded variable paths (`$a/$b`; write `''${a:?}/$b`) and `pgrep -f` wait loops before they run; their message names the alternative.
 
         - **Reap background work.** Stop every background command, monitor and wait loop you started before you report; nothing of yours outlives the task. Stop sub-agents once their final report is in.
         - **Worktrees live inside the repo.** Create every git worktree under the repo's own `.worktrees/<branch>` directory (e.g. `.worktrees/feature/KON-123-x`), never as a sibling directory next to the repo.

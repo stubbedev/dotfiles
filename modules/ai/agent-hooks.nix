@@ -17,11 +17,14 @@ _: {
           claude = "Edit";
         };
         multiEdit.claude = "MultiEdit";
+        any.claude = ".*";
         write = {
           harness = "write";
           claude = "Write";
         };
       };
+
+      removalAdvice = "Delete by literal absolute path, or write every variable in the path as \${name:?} so an empty one aborts the command. Empty a directory with `find /absolute/path -mindepth 1 -delete`.";
 
       shellGuard = pkgs.stubbe.bashApp {
         name = "agent-shell-guard";
@@ -45,9 +48,40 @@ _: {
             deny "\`cd dir; rm ...\` stops on a manual approval prompt. Delete each file by its full absolute path, or empty a directory with \`find /absolute/path -mindepth 1 -delete\`."
           fi
 
+          unguarded_expansion='\$\w+|\$\{(?![^}]*:\?)[^}]*\}'
+          target_end='(?=[\s;&|)]|$)'
+          if rg -q -P -e "(^|[;&|({]|\b(do|then|else)\b)\s*(sudo\s+)?rm(dir)?\s([^;&|]*\s)?(?=[^\s;&|)]*\\$)(?=[^\s;&|)]*/)($unguarded_expansion|[/*\"])+$target_end" <<<"$command"; then
+            deny ${lib.escapeShellArg "This removal targets / when its variables are empty, which stops on a manual approval prompt. ${removalAdvice}"}
+          fi
+
           if rg -q -e '\b(until|while)\b.*\bpgrep\b[^;]*\s-[A-Za-z]*f' <<<"$command"; then
             deny "A \`pgrep -f\` wait loop matches its own command line and never ends. Wait with \`wait\`, \`tail --pid=N -f /dev/null\`, a run-status query, or the tool's background-completion notification."
           fi
+        '';
+      };
+
+      permissionPromptDenial = pkgs.stubbe.bashApp {
+        name = "agent-permission-prompt-denial";
+        runtimeInputs = [ pkgs.jq ];
+        text = ''
+          jq --arg removal_advice ${lib.escapeShellArg removalAdvice} '
+            select(.permission_mode == "bypassPermissions")
+            | select(.tool_name | IN("AskUserQuestion", "ExitPlanMode") | not)
+            | (
+                if (.tool_input.command // "") | test("\\brm(dir)?\\b") then $removal_advice
+                else "Continue with the work that does not need it, and tell the user in your final report that it needs their approval outside bypassPermissions mode."
+                end
+              ) as $advice
+            | {
+                hookSpecificOutput: {
+                  hookEventName: .hook_event_name,
+                  decision: {
+                    behavior: "deny",
+                    message: "This call needed manual approval, so it was denied and did not run. \($advice)"
+                  }
+                }
+              }
+          '
         '';
       };
 
@@ -129,6 +163,14 @@ _: {
         }
       ];
 
+      claudeHooks = hooks ++ [
+        {
+          event = "PermissionRequest";
+          tools = [ "any" ];
+          command = lib.getExe permissionPromptDenial;
+        }
+      ];
+
       matcherFor =
         engine: hook:
         "^("
@@ -138,7 +180,8 @@ _: {
         + ")$";
 
       renderFor =
-        engine: entry: lib.mapAttrs (_: map (entry engine)) (lib.groupBy (hook: hook.event) hooks);
+        engine: entry: engineHooks:
+        lib.mapAttrs (_: map (entry engine)) (lib.groupBy (hook: hook.event) engineHooks);
 
       toHarness = engine: hook: {
         matcher = matcherFor engine hook;
@@ -163,7 +206,9 @@ _: {
       };
 
       config.stubbe.agentHooks =
-        lib.optionalAttrs config.features.harness { harness = renderFor "harness" toHarness; }
-        // lib.optionalAttrs config.features.claudeCode { claude = renderFor "claude" toClaude; };
+        lib.optionalAttrs config.features.harness { harness = renderFor "harness" toHarness hooks; }
+        // lib.optionalAttrs config.features.claudeCode {
+          claude = renderFor "claude" toClaude claudeHooks;
+        };
     };
 }
