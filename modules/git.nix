@@ -118,7 +118,10 @@ _: {
         maintenance.enable = true;
       };
 
-      systemd.user.services."git-maintenance@".Service.ExecStartPre = lib.getExe discoverMaintenanceRepos;
+      systemd.user.services."git-maintenance@" = {
+        Unit.X-SwitchMethod = "keep-old";
+        Service.ExecStartPre = lib.getExe discoverMaintenanceRepos;
+      };
 
       home.packages = [ pkgs.gh ];
 

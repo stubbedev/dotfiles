@@ -129,7 +129,10 @@
 
         systemd.user = {
           services.dev-cleanup = {
-            Unit.Description = "Prune dev build artifacts (cargo targets, go build cache, docker volumes)";
+            Unit = {
+              Description = "Prune dev build artifacts (cargo targets, go build cache, docker volumes)";
+              X-SwitchMethod = "keep-old";
+            };
             Service = {
               Type = "oneshot";
               ExecStart = pkgs.stubbe.shellScript "dev-cleanup" ''
