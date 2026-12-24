@@ -59,7 +59,7 @@ in
         // pkgs.stubbe.cache.settings;
 
         # Optional form, so an early-boot eval before the secret exists is fine.
-        extraOptions = ''
+        extraOptions = lib.mkIf config.host.installed ''
           !include ${config.sops.templates."nix-access-tokens.conf".path}
         '';
 
@@ -90,8 +90,9 @@ in
 
       # Rendered into /run, not the store: `nix.settings.access-tokens` would
       # put the token in the world-readable nix.conf. Owned by primaryUser
-      # because `nix flake update` runs unprivileged even on NixOS.
-      sops = {
+      # because `nix flake update` runs unprivileged even on NixOS. Installed
+      # hosts only: the live ISO has no identity that could decrypt it.
+      sops = lib.mkIf config.host.installed {
         secrets.github-token = pkgs.stubbe.secret { name = "github-token"; };
         templates."nix-access-tokens.conf" = {
           content = "access-tokens = github.com=${config.sops.placeholder.github-token}";

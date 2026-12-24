@@ -59,6 +59,10 @@
           key: key // { path = persist + key.path; }
         ) options.services.openssh.hostKeys.default;
 
+        # Activation decrypts before the persistence bind mounts exist, so this
+        # names the persisted path itself, like the host keys above.
+        sops.age.keyFile = "${persist}/var/lib/sops-nix/key.txt";
+
         environment.persistence.${persist} = {
           hideMounts = true;
           directories = [

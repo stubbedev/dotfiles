@@ -5,6 +5,7 @@
       config,
       lib,
       pkgs,
+      osConfig ? null,
       ...
     }:
     let
@@ -125,6 +126,16 @@
         flake = config.stubbe.paths.dotfiles;
         inherit (config.host) platform;
         attr = config.host.flakeAttr;
+        recipients = [
+          {
+            name = config.host.flakeAttr;
+            file = "${config.sops.age.keyFile}.pub";
+          }
+        ]
+        ++ lib.optional (config.host.platform == "nixos") {
+          name = "${config.host.flakeAttr}-host";
+          file = "${osConfig.sops.age.keyFile}.pub";
+        };
         commands = [
           {
             name = "clean";

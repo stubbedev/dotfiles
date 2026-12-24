@@ -49,13 +49,15 @@ jobs:
           git commit -am "style: lint autofix"
           git push
 
-      # Scoped to lint, eval and phix checks: run `just check` locally for the
-      # full set.
-      - name: Build lint and eval checks
+      # Scoped to lint, eval, phix and secrets checks: run `just check` locally
+      # for the full set.
+      - name: Build lint, eval and secrets checks
         run: |
           nix build --no-link \
             .#checks.x86_64-linux.lint-nix \
             .#checks.x86_64-linux.lint-fmt \
             .#checks.x86_64-linux.lint-shell \
             .#checks.x86_64-linux.phix \
+            .#checks.x86_64-linux.secrets-recipients \
+            .#checks.x86_64-linux.age-identity \
             .#checks.x86_64-linux.eval-nixos

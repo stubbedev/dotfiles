@@ -261,7 +261,6 @@ plan="$(nix_eval "${FLAKE_PATH}#nixosConfigurations.${FLAKE_ATTR}.config" --appl
     persistRoot = builtins.head (builtins.attrNames c.environment.persistence);
     passwordFile = c.users.users.${c.host.primaryUser}.hashedPasswordFile;
     pkiBundle = c.boot.lanzaboote.pkiBundle;
-    hostKey = (builtins.head (builtins.filter (k: k.type == "ed25519") c.services.openssh.hostKeys)).path;
   }
 ')"
 
@@ -274,7 +273,6 @@ secure_boot="$(plan_get .secureBoot)"
 persist_root="$(plan_get .persistRoot)"
 password_file="$(plan_get .passwordFile)"
 pki_bundle="$(plan_get '.pkiBundle // empty')"
-host_key="$(plan_get .hostKey)"
 boot_label="$(plan_get .storage.bootLabel)"
 boot_mount_opts="$(plan_get '.storage.bootMountOptions | join(",")')"
 btrfs_label="$(plan_get .storage.btrfsLabel)"
@@ -635,9 +633,9 @@ chown "${user_uid}:${user_gid}" "$home_dir"
 # Copy the user's SSH keys from /root/.ssh (where modules/installer.nix
 # baked them on the live ISO) into the installed user's home. Required
 # for: git push/pull on the ${FLAKE_PATH} clone, sops-nix decryption at HM
-# activation (modules/core/secrets.nix reads ~/.ssh/id_ed25519 to derive an age
-# identity), and general SSH access from the new machine. cp -a preserves
-# the 0600/0644 modes the tmpfiles rule set.
+# activation until the machine's own identity is a recipient
+# (modules/core/secrets.nix), and general SSH access from the new machine.
+# cp -a preserves the 0600/0644 modes the tmpfiles rule set.
 if [ -d /root/.ssh ]; then
   echo "==> Copying /root/.ssh → ${home_dir}/.ssh"
   ssh_dst="${home_dir}/.ssh"
@@ -678,9 +676,11 @@ echo ""
 echo "Log in as '${PRIMARY_USER}', then iterate via:"
 echo "  phix switch"
 echo ""
-echo "System secrets decrypt with this host's new SSH host key, which is not"
-echo "a sops recipient yet. After first boot, trust it and re-encrypt:"
-echo "  phix trust ${FLAKE_ATTR}-host \"\$(ssh-to-age < ${host_key}.pub)\""
+echo "This host generates its own post-quantum age identities, which are not"
+echo "sops recipients yet, so system secrets do not decrypt. After the first"
+echo "login, trust them, commit and push, then rebuild:"
+echo "  phix whoami | phix trust"
+echo "  phix switch"
 echo ""
 echo "Users are immutable: change the password by writing a new hash, not"
 echo "with passwd:"

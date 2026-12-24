@@ -170,6 +170,30 @@ password by writing a new hash to `/persist/passwords/<user>`.
   the first step. The copy into `/persist` matters: `/var/lib/sbctl` is only persisted once
   the flag is on, so keys made before the switch would vanish on reboot.
 
+## SECRETS
+
+Each machine decrypts `secrets/` with post-quantum age identities it generates
+itself and that never leave it (`modules/core/secrets.nix`):
+
+| Identity | Private key                         | `.sops.yaml` name |
+| -------- | ----------------------------------- | ----------------- |
+| user     | `~/.local/share/sops-nix/key.txt`   | `<host>`          |
+| system   | `/persist/var/lib/sops-nix/key.txt` | `<host>-host`     |
+
+A missing one is created before sops-nix decrypts: the user's by
+`sops-nix.service`, the system's by activation. The recipient lies next to it as
+`key.txt.pub`, readable without root. The phone has only the user's. To make a
+machine's identities recipients, run this on one that can already decrypt, then
+commit, push and switch:
+
+```sh
+ssh laptop phix whoami | phix trust
+```
+
+A reinstalled machine has new identities: trust those and drop its old ones from
+`.sops.yaml`. The SSH-derived keys (`~/.ssh/id_ed25519` and the host key) still
+decrypt too, until every machine's own identities are recipients.
+
 ## ANDROID HOST
 
 `modules/hosts/stubbe-phone.nix` defines `nixOnDroidConfigurations.phone`: the
@@ -230,8 +254,9 @@ stb-install-nixos
 
 It asks which host to install, lays the disk out from that host's
 configuration, runs `nixos-install`, and clones the repo to
-`/etc/nixos/dotfiles`. After first boot, trust the new host key so system
-secrets decrypt: the installer prints the exact `phix trust` command.
+`/etc/nixos/dotfiles`. After the first login, trust the machine's identities so
+system secrets decrypt: the installer prints the commands, and
+[SECRETS](#secrets) explains them.
 
 ### MOVING A MACHINE
 
