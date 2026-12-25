@@ -53,26 +53,6 @@ in
             '';
       };
 
-      vue-language-server-patched-pnpm = final: prev: {
-        vue-language-server =
-          (prev.vue-language-server.override { pnpm_11_27_0 = final.pnpm_11; }).overrideAttrs
-            (old: {
-              preInstall =
-                lib.replaceStrings
-                  [
-                    "mv packages packages.dontpruneme"
-                    "mv packages.dontpruneme packages"
-                    "packages.dontpruneme"
-                  ]
-                  [
-                    ""
-                    ""
-                    "packages"
-                  ]
-                  old.preInstall;
-            });
-      };
-
       hid-parser-flit-core-3 = _final: prev: {
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
           (pyFinal: pyPrev: {

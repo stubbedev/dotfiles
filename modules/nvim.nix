@@ -129,13 +129,9 @@
                   yayamlls
                   marksman
 
-                  # tsc (the Go compiler) has no tsserver *plugin* support, which is why vue
-                  # runs a self-contained server below.
                   typescript
                   oxlint
                   oxfmt
-                  vue-language-server
-                  vtsls
 
                   docker-language-server
                   lemminx

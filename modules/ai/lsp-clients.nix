@@ -31,12 +31,6 @@ _: {
           };
         };
 
-        vue_ls = {
-          command = lib.getExe' pkgs.vue-language-server "vue-language-server";
-          args = [ "--stdio" ];
-          languages.vue = "vue";
-        };
-
         tusk-php = {
           command = lib.getExe pkgs.tusk-php;
           args = [
