@@ -53,6 +53,26 @@ in
             '';
       };
 
+      vue-language-server-patched-pnpm = final: prev: {
+        vue-language-server =
+          (prev.vue-language-server.override { pnpm_11_27_0 = final.pnpm_11; }).overrideAttrs
+            (old: {
+              preInstall =
+                lib.replaceStrings
+                  [
+                    "mv packages packages.dontpruneme"
+                    "mv packages.dontpruneme packages"
+                    "packages.dontpruneme"
+                  ]
+                  [
+                    ""
+                    ""
+                    "packages"
+                  ]
+                  old.preInstall;
+            });
+      };
+
       tmux-socket-activation-stdin = _final: prev: {
         tmux = prev.tmux.overrideAttrs (old: {
           postPatch = (old.postPatch or "") + ''
