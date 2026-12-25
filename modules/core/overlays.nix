@@ -73,6 +73,14 @@ in
             });
       };
 
+      hid-parser-flit-core-3 = _final: prev: {
+        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+          (pyFinal: pyPrev: {
+            hid-parser = pyPrev.hid-parser.override { flit-core = pyFinal.flit-core_3; };
+          })
+        ];
+      };
+
       tmux-socket-activation-stdin = _final: prev: {
         tmux = prev.tmux.overrideAttrs (old: {
           postPatch = (old.postPatch or "") + ''
