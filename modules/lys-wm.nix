@@ -45,15 +45,15 @@ _: {
       );
 
       mediaBinds = lib.mapAttrsToList (key: command: locked key (exec command)) {
-        XF86AudioPlay = "lys-shell media play-pause";
-        XF86AudioPrev = "lys-shell media previous";
-        XF86AudioNext = "lys-shell media next";
-        XF86AudioRaiseVolume = "lys-shell audio output-volume +5";
-        XF86AudioLowerVolume = "lys-shell audio output-volume -5";
-        XF86AudioMute = "lys-shell audio output-mute";
-        XF86AudioMicMute = "lys-shell audio input-mute";
-        XF86MonBrightnessUp = "lys-shell brightness +10";
-        XF86MonBrightnessDown = "lys-shell brightness -10";
+        XF86AudioPlay = "lysctl media toggle";
+        XF86AudioPrev = "lysctl media previous";
+        XF86AudioNext = "lysctl media next";
+        XF86AudioRaiseVolume = "lysctl audio volume +5";
+        XF86AudioLowerVolume = "lysctl audio volume -5";
+        XF86AudioMute = "lysctl audio mute toggle";
+        XF86AudioMicMute = "lysctl audio mute toggle --input";
+        XF86MonBrightnessUp = "lysctl output brightness +10";
+        XF86MonBrightnessDown = "lysctl output brightness -10";
       };
 
       resizeSubmap = "resize_mode";
@@ -122,13 +122,13 @@ _: {
           (bind "SUPER + Return" (exec "ghostty"))
           (bind "SUPER + SHIFT + E" (exec "lys-files"))
           (bind "SUPER + space" "global dev.stubbe.lys.shell:launcher")
-          (bind "SUPER + SHIFT + space" (exec "lys-shell launcher -show run"))
-          (bind "SUPER + CTRL + space" (exec "lys-shell launcher -show window"))
-          (bind "SHIFT + Print" (exec "lys-shell screenshot output"))
-          (bind "Print" (exec "lys-shell screenshot region"))
-          (bind "SUPER + Print" (exec "lys-shell screenshot window"))
-          (bind "SUPER + SHIFT + R" (exec "lys-shell recorder toggle"))
-          (bind "SUPER + V" (exec "lys-shell launcher -show clipboard"))
+          (bind "SUPER + SHIFT + space" (exec "lysctl launcher -show run"))
+          (bind "SUPER + CTRL + space" (exec "lysctl launcher -show window"))
+          (bind "SHIFT + Print" (exec "lysctl capture output"))
+          (bind "Print" (exec "lysctl capture region"))
+          (bind "SUPER + Print" (exec "lysctl capture window"))
+          (bind "SUPER + SHIFT + R" (exec "lysctl capture toggle"))
+          (bind "SUPER + V" (exec "lysctl launcher -show clipboard"))
           (bind "SUPER + C" "copyprimary")
           (bind "SUPER + M" (exec "lys-mail-client"))
           (bind "SUPER + SHIFT + Q" "kill")

@@ -137,7 +137,7 @@ in
 
           bluetooth.label = "never";
 
-          audio.right-click = "lys-shell audio input-mute";
+          audio.right-click = "lysctl audio mute toggle --input";
 
           weather = {
             location = home;
