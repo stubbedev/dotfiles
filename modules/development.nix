@@ -137,12 +137,7 @@
               Type = "oneshot";
               ExecStart = pkgs.stubbe.shellScript "dev-cleanup" ''
                 set -u
-                PATH="${
-                  lib.makeBinPath [
-                    pkgs.coreutils
-                    pkgs.cargo
-                  ]
-                }:$PATH"
+                PATH="${lib.makeBinPath [ pkgs.coreutils ]}:$PATH"
 
                 find="${lib.getExe' pkgs.findutils "find"}"
                 grep="${lib.getExe' pkgs.gnugrep "grep"}"
@@ -157,7 +152,7 @@
                       fi
                     done
 
-                ${lib.getExe pkgs.cargo-sweep} sweep --recursive --maxsize ${toString buildCacheCapGiB}GiB "$HOME/git"
+                ${lib.getExe pkgs.cargo-clean-all} --yes --keep-size ${toString buildCacheCapGiB}GiB "$HOME/git"
 
                 gocache="${config.xdg.cacheHome}/go-build"
                 if [ -d "$gocache" ]; then
