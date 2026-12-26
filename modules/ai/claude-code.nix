@@ -7,7 +7,7 @@ _: {
       ...
     }:
     let
-      model = "claude-opus-5-5";
+      model = "claude-opus-5-6";
 
       onAndroid = config.host.platform == "android";
     in

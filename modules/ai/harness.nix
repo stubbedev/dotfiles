@@ -185,7 +185,7 @@
           models = {
             large = {
               provider = "anthropic";
-              model = "claude-opus-5-5";
+              model = "claude-opus-5-6";
               reasoning_effort = "medium";
               max_tokens = 128000;
             };
