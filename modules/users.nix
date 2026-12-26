@@ -30,6 +30,10 @@ _: {
 
   flake.modules.nixos.locale = _: {
     services.geoclue2.enable = true;
+    environment.etc."xdg/autostart/geoclue-demo-agent.desktop".text = ''
+      [Desktop Entry]
+      Hidden=true
+    '';
     services.automatic-timezoned.enable = true;
 
     i18n = {
