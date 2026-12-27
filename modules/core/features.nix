@@ -75,6 +75,10 @@ let
       description = "Slack desktop client.";
       profiles = workstation;
     };
+    radicle = {
+      description = "Radicle node as a user service, plus the rad CLI, so local repositories and PengVIn updates can sync.";
+      profiles = workstation;
+    };
     figma = {
       description = "Figma Desktop from the stubbedev/figma-linux flake, with its desktop entry and the figma:// handler.";
       profiles = workstation;

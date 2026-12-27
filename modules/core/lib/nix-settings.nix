@@ -1,6 +1,7 @@
 # Branch of the stubbe.lib trunk (see ../lib.nix).
 # Substituters and the nixpkgs config every class instantiates pkgs with.
-_: {
+{ lib, ... }:
+{
   stubbe.lib = {
     cache = rec {
       xilo = rec {
@@ -41,6 +42,10 @@ _: {
 
     nixpkgsConfig = {
       allowUnfree = true;
+      # nixpkgs flags radicle-node because node-to-node traffic is neither
+      # encrypted nor authenticated, which only matters for private
+      # repositories. The repos synced here are public.
+      allowInsecurePredicate = package: lib.getName package == "radicle-node";
     };
   };
 }
