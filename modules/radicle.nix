@@ -7,42 +7,38 @@ _: {
       ...
     }:
     let
-      package = pkgs.radicle-node;
-      bin = "${package}/bin";
+      keys = "${config.home.homeDirectory}/.radicle/keys";
     in
     lib.mkIf config.features.radicle {
-      home = {
-        packages = [ package ];
+      programs.radicle.settings.publicExplorer = "https://radicle.network/nodes/$host/$rid$path";
 
-        # PengVIn looks in ~/.radicle/bin before PATH, so keep the curl
-        # installer's copies from shadowing the packaged version.
-        file = lib.listToAttrs (
-          map
-            (
-              name:
-              lib.nameValuePair ".radicle/bin/${name}" {
-                source = "${bin}/${name}";
-                force = true;
-              }
-            )
-            [
-              "rad"
-              "git-remote-rad"
-              "radicle-node"
-            ]
-        );
-      };
+      services.radicle.node.enable = true;
+
+      sops.secrets =
+        lib.mapAttrs
+          (
+            name: file:
+            pkgs.stubbe.secret {
+              inherit name;
+              path = "${keys}/${file}";
+            }
+          )
+          {
+            radicle-key = "radicle";
+            radicle-key-pub = "radicle.pub";
+          };
 
       systemd.user.services.radicle-node = {
-        Unit.Description = "Radicle node";
-        Service = {
-          Type = "simple";
-          ExecStartPre = "-${lib.getExe' package "rad"} node stop";
-          ExecStart = "${lib.getExe' package "radicle-node"} --force";
-          Restart = "on-failure";
-          RestartSec = 5;
+        Unit = {
+          Wants = [ "sops-nix.service" ];
+          After = [ "sops-nix.service" ];
         };
-        Install.WantedBy = [ "default.target" ];
+        Service = {
+          BindReadOnlyPaths = [
+            (lib.replaceStrings [ "%r" ] [ "%t" ] config.sops.defaultSecretsMountPoint)
+          ];
+          Restart = lib.mkForce "on-failure";
+        };
       };
     };
 }

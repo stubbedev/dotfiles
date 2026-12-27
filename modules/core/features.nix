@@ -76,7 +76,7 @@ let
       profiles = workstation;
     };
     radicle = {
-      description = "Radicle node as a user service, plus the rad CLI, so local repositories and PengVIn updates can sync.";
+      description = "The rad CLI and a Radicle node as a user service, under the identity held in sops, so Radicle repositories (PengVIn updates among them) sync.";
       profiles = workstation;
     };
     figma = {

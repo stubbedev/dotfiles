@@ -42,9 +42,6 @@
 
     nixpkgsConfig = {
       allowUnfree = true;
-      # nixpkgs flags radicle-node because node-to-node traffic is neither
-      # encrypted nor authenticated, which only matters for private
-      # repositories. The repos synced here are public.
       allowInsecurePredicate = package: lib.getName package == "radicle-node";
     };
   };
