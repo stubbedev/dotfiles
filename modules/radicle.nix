@@ -34,9 +34,7 @@ _: {
           After = [ "sops-nix.service" ];
         };
         Service = {
-          BindReadOnlyPaths = [
-            (lib.replaceStrings [ "%r" ] [ "%t" ] config.sops.defaultSecretsMountPoint)
-          ];
+          BindReadOnlyPaths = [ config.sops.defaultSymlinkPath ];
           Restart = lib.mkForce "on-failure";
         };
       };
