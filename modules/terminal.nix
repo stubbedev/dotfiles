@@ -1,4 +1,6 @@
 _: {
+  flake.modules.nixos.terminal.programs.foot.enable = false;
+
   flake.modules.homeManager.terminal =
     {
       config,
@@ -57,6 +59,8 @@ _: {
       ];
     in
     lib.mkIf config.features.desktop {
+      programs.foot.enable = false;
+
       programs.ghostty = {
         enable = true;
         package = ghostty;

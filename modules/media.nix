@@ -37,20 +37,8 @@
         libraw
         librsvg
         ghostscript
-        mupdf
 
-        ffmpeg-full
-        mpv
-        imv
-        ueberzugpp
-        pavucontrol
-        readest
-        qbittorrent
+        ffmpeg
       ];
-
-      xdg.mimeApps.defaultApplications = lib.genAttrs [
-        "x-scheme-handler/magnet"
-        "application/x-bittorrent"
-      ] (lib.const "org.qbittorrent.qBittorrent.desktop");
     };
 }

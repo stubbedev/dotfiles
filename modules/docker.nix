@@ -67,7 +67,6 @@ in
       home.packages = lib.mkIf config.features.docker [
         pkgs.docker
         pkgs.docker-compose
-        pkgs.docker-sbx
         pkgs.lazydocker
       ];
     };

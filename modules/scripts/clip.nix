@@ -8,10 +8,7 @@ _: {
       ...
     }:
     let
-      displaySinks = lib.optionals config.features.desktop [
-        "sink_wayland"
-        "sink_x11"
-      ];
+      displaySinks = lib.optionals config.features.desktop [ "sink_wayland" ];
       terminalSinks = [
         "sink_tmux"
         "sink_osc52"
@@ -32,11 +29,6 @@ _: {
             sink_wayland() {
               [ -n "''${WAYLAND_DISPLAY:-}" ] || return 1
               printf '%s' "$data" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
-            }
-
-            sink_x11() {
-              [ -n "''${DISPLAY:-}" ] || return 1
-              printf '%s' "$data" | ${lib.getExe pkgs.xclip} -selection clipboard
             }
           ''}
 

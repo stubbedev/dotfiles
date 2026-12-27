@@ -15,11 +15,7 @@ _: {
 
       programs.gamemode.enable = true;
 
-      environment.systemPackages = with pkgs; [
-        mangohud
-        winetricks
-        r2modman
-      ];
+      environment.systemPackages = [ pkgs.winetricks ];
     };
 
   flake.modules.homeManager.gaming =

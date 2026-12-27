@@ -3,7 +3,6 @@ let
   fontPackages =
     pkgs: with pkgs; [
       nerd-fonts.jetbrains-mono
-      jetbrains-mono
       inter
       ubuntu-sans
       ubuntu-classic
@@ -136,10 +135,15 @@ in
 
       qt = {
         enable = true;
-        platformTheme.name = "qtct";
-        style.name = "kvantum";
+        platformTheme = {
+          name = "qtct";
+          package = pkgs.qt6Packages.qt6ct;
+        };
+        style = {
+          name = "kvantum";
+          package = pkgs.qt6Packages.qtstyleplugin-kvantum;
+        };
 
-        qt5ctSettings = qtCtSettings;
         qt6ctSettings = qtCtSettings;
 
         kvantum = {

@@ -4,8 +4,7 @@ let
     firefox = "firefox.desktop";
     chrome = "com.google.Chrome.desktop";
   };
-  videoPlayer = "mpv.desktop";
-  imageViewer = "imv.desktop";
+  viewer = "dev.stubbe.lys.viewer.desktop";
   fileManager = "dev.stubbe.lys.files.desktop";
 
   browserHandlers =
@@ -57,9 +56,7 @@ let
         "image/x-portable-anymap"
       ];
     in
-    browserHandlers browser
-    // lib.genAttrs videoTypes (_: videoPlayer)
-    // lib.genAttrs imageTypes (_: imageViewer);
+    browserHandlers browser // lib.genAttrs (videoTypes ++ imageTypes) (_: viewer);
 in
 {
   flake.modules.nixos.desktop =
@@ -72,6 +69,8 @@ in
       xdg.mime.defaultApplications = mimeDefaults browserDesktopIds.${config.host.browser};
 
       programs.solaar.enable = config.stubbe.userFeatures.desktop;
+
+      services.speechd.enable = false;
     };
 
   flake.modules.homeManager.desktop =
@@ -84,7 +83,6 @@ in
     lib.mkIf config.features.desktop {
       home.packages = [
         pkgs.ddcutil
-        pkgs.xournalpp
       ]
       ++ lib.optionals config.features.slack [
         (pkgs.stubbe.wrapPackage {
