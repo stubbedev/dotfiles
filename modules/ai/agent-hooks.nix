@@ -205,10 +205,11 @@ _: {
         description = "lys-agents' `hooks` option and Claude Code's `hooks` setting, rendered from the shared inventory.";
       };
 
-      config.stubbe.agentHooks =
-        lib.optionalAttrs config.features.lys { lys = renderFor "lys" toLys hooks; }
-        // lib.optionalAttrs config.features.claudeCode {
-          claude = renderFor "claude" toClaude claudeHooks;
-        };
+      config.stubbe.agentHooks = {
+        lys = renderFor "lys" toLys hooks;
+      }
+      // lib.optionalAttrs config.features.claudeCode {
+        claude = renderFor "claude" toClaude claudeHooks;
+      };
     };
 }

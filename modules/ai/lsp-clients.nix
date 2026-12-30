@@ -155,10 +155,11 @@ _: {
         description = "lys-agents' `languageServers` option and Claude's `.lsp.json`, rendered from the shared inventory.";
       };
 
-      config.stubbe.lsp.clients =
-        lib.optionalAttrs config.features.lys { lys = lib.mapAttrs' toLys servers; }
-        // lib.optionalAttrs config.features.claudeCode {
-          claude = lib.mapAttrs toClaude (lib.getAttrs claudeServers servers);
-        };
+      config.stubbe.lsp.clients = {
+        lys = lib.mapAttrs' toLys servers;
+      }
+      // lib.optionalAttrs config.features.claudeCode {
+        claude = lib.mapAttrs toClaude (lib.getAttrs claudeServers servers);
+      };
     };
 }
