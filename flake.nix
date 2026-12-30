@@ -36,12 +36,6 @@
         flake-parts.follows = "flake-parts";
       };
     };
-    # The Crush fork: config-driven theming, git header, thinking toggle and
-    # prompt height, so nothing has to be patched into the Go source here.
-    harness = {
-      url = "github:stubbedev/harness";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     shell-lsp = {
       url = "github:stubbedev/shell-lsp";
       inputs.nixpkgs.follows = "nixpkgs";

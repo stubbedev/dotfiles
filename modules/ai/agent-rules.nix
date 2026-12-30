@@ -491,10 +491,8 @@ _: {
         out of clean ways to divide it, goes in the report too.
       '';
 
-      # Both engines read ~/.claude/skills: Claude Code at that path directly,
-      # Harness because its global skill dirs are $XDG_CONFIG_HOME/harness,
-      # $XDG_CONFIG_HOME/agents, ~/.agents and ~/.claude. One file, no copy to
-      # keep in sync.
+      # Claude Code and lys-agents both read ~/.claude/CLAUDE.md and
+      # ~/.claude/skills: one file, no copy to keep in sync.
       issuesSkill = ''
         ---
         name: issues
@@ -543,9 +541,11 @@ _: {
           inherit skills;
         };
       })
-      (lib.mkIf config.features.harness { xdg.configFile."AGENTS.md".text = rules; })
-      (lib.mkIf (config.features.harness && !config.features.claudeCode) {
-        home.file = lib.mapAttrs' (
+      (lib.mkIf (config.features.lys && !config.features.claudeCode) {
+        home.file = {
+          ".agents/AGENTS.md".text = rules;
+        }
+        // lib.mapAttrs' (
           name: text: lib.nameValuePair ".claude/skills/${name}/SKILL.md" { inherit text; }
         ) skills;
       })

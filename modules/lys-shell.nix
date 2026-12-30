@@ -56,7 +56,7 @@ in
       mailAccounts = map (account: {
         inherit (account) id;
         provider = mailProviders.${account.id} or "generic";
-      }) config.services.lys-mail.accounts;
+      }) config.services.lys-accounts.accounts;
     in
     lib.mkIf config.features.lys {
       programs.lys-shell.settings = lib.recursiveUpdate loginScreenSettings {

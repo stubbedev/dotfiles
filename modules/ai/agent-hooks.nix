@@ -9,17 +9,17 @@ _: {
     let
       tools = {
         shell = {
-          harness = "shell";
+          lys = "shell";
           claude = "Bash";
         };
         edit = {
-          harness = "edit";
+          lys = "edit";
           claude = "Edit";
         };
         multiEdit.claude = "MultiEdit";
         any.claude = ".*";
         write = {
-          harness = "write";
+          lys = "write";
           claude = "Write";
         };
       };
@@ -183,9 +183,9 @@ _: {
         engine: entry: engineHooks:
         lib.mapAttrs (_: map (entry engine)) (lib.groupBy (hook: hook.event) engineHooks);
 
-      toHarness = engine: hook: {
+      toLys = engine: hook: {
         matcher = matcherFor engine hook;
-        inherit (hook) command;
+        command = [ hook.command ];
       };
 
       toClaude = engine: hook: {
@@ -202,11 +202,11 @@ _: {
       options.stubbe.agentHooks = lib.mkOption {
         type = lib.types.raw;
         internal = true;
-        description = "Harness's `hooks` map and Claude Code's `hooks` setting, rendered from the shared inventory.";
+        description = "lys-agents' `hooks` option and Claude Code's `hooks` setting, rendered from the shared inventory.";
       };
 
       config.stubbe.agentHooks =
-        lib.optionalAttrs config.features.harness { harness = renderFor "harness" toHarness hooks; }
+        lib.optionalAttrs config.features.lys { lys = renderFor "lys" toLys hooks; }
         // lib.optionalAttrs config.features.claudeCode {
           claude = renderFor "claude" toClaude claudeHooks;
         };

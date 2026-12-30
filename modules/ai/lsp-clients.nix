@@ -1,5 +1,5 @@
-# The language server inventory for Harness's `lsp` config block: one list
-# of servers, one renderer.
+# The language server inventory of the coding agents: one list of servers, a
+# renderer for each agent.
 _: {
   flake.modules.homeManager.lspClients =
     {
@@ -10,8 +10,7 @@ _: {
     }:
     let
       # Neutral shape per server: `languages` maps a file extension (sans dot)
-      # to the LSP language id -- every consumer needs both halves, claude as
-      # extensionToLanguage, harness as filetypes (extensions match by suffix).
+      # to the LSP language id -- both agents take the pair with the dot.
       servers = {
         tsc = {
           command = lib.getExe pkgs.typescript;
@@ -68,11 +67,15 @@ _: {
             nix = "nix";
             hcl = "hcl";
           };
-          fileNames = [
-            "makefile"
-            "gnumakefile"
-            "justfile"
-          ];
+          fileNames = {
+            Makefile = "makefile";
+            GNUmakefile = "makefile";
+            makefile = "makefile";
+            justfile = "just";
+            Justfile = "just";
+            Dockerfile = "dockerfile";
+            Containerfile = "dockerfile";
+          };
           settings.shellLsp.nix.evaluate = true;
         };
 
@@ -111,20 +114,26 @@ _: {
 
       };
 
-      # harness's `lsp` map: a filetype matches a file named "<filetype>" or
-      # ending in ".<filetype>", and the settings move to `options`. Commands
-      # must be store paths: user-configured servers skip harness's PATH probe,
-      # and harness runs without nvim's wrapper PATH to find binaries by name.
-      toHarness =
-        _: s:
-        {
-          inherit (s) command;
-        }
-        // lib.optionalAttrs (s ? args) { inherit (s) args; }
-        // {
-          filetypes = builtins.attrNames s.languages ++ s.fileNames or [ ];
-        }
-        // lib.optionalAttrs (s ? settings) { options = s.settings; };
+      # Two of lys-agents' own servers go by other names there, and ours take
+      # their place. Commands are store paths: the agents run without nvim's
+      # wrapper PATH.
+      lysNames = {
+        tsc = "typescript-language-server";
+        lua_ls = "lua-language-server";
+        shell_lsp = "shell-lsp";
+      };
+
+      toLys =
+        name: s:
+        lib.nameValuePair (lysNames.${name} or name) (
+          {
+            command = [ s.command ] ++ s.args or [ ];
+            languages = byExtension s // s.fileNames or { };
+          }
+          // lib.optionalAttrs (s ? settings) { inherit (s) settings; }
+        );
+
+      byExtension = s: lib.mapAttrs' (ext: lib.nameValuePair ".${ext}") s.languages;
 
       # Claude's plugin `.lsp.json` dialect: extensions only, keyed with the
       # dot, so `fileNames` has no equivalent there.
@@ -132,7 +141,7 @@ _: {
         _: s:
         {
           inherit (s) command;
-          extensionToLanguage = lib.mapAttrs' (ext: lib.nameValuePair ".${ext}") s.languages;
+          extensionToLanguage = byExtension s;
         }
         // lib.optionalAttrs (s ? args) { inherit (s) args; }
         // lib.optionalAttrs (s ? settings) { inherit (s) settings; };
@@ -143,11 +152,11 @@ _: {
       options.stubbe.lsp.clients = lib.mkOption {
         type = lib.types.raw;
         internal = true;
-        description = "Harness's `lsp` map and Claude's `.lsp.json`, rendered from the shared inventory.";
+        description = "lys-agents' `languageServers` option and Claude's `.lsp.json`, rendered from the shared inventory.";
       };
 
       config.stubbe.lsp.clients =
-        lib.optionalAttrs config.features.harness { harness = lib.mapAttrs toHarness servers; }
+        lib.optionalAttrs config.features.lys { lys = lib.mapAttrs' toLys servers; }
         // lib.optionalAttrs config.features.claudeCode {
           claude = lib.mapAttrs toClaude (lib.getAttrs claudeServers servers);
         };

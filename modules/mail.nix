@@ -3,7 +3,6 @@ _: {
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
@@ -69,45 +68,21 @@ _: {
           identity.name = realName;
           aliases = map (alias: alias // { name = realName; }) (account.aliases or [ ]);
         };
-
-      storePasswords = pkgs.stubbe.bashApp {
-        name = "lys-mail-store-passwords";
-        runtimeInputs = [ pkgs.libsecret ];
-        text = lib.concatMapStrings (
-          account:
-          lib.concatMapStrings (protocol: ''
-            password=$(< ${lib.escapeShellArg config.sops.secrets.${secretName account}.path})
-            printf '%s' "$password" | secret-tool store \
-              --label=${lib.escapeShellArg "lys-mail ${account.id} ${protocol}"} \
-              xdg:schema dev.stubbe.lys.Mail.Password \
-              account ${lib.escapeShellArg account.id} \
-              protocol ${protocol}
-          '') protocols
-        ) accounts;
-      };
     in
     lib.mkIf config.features.desktop {
-      sops.secrets = lib.listToAttrs (
-        map (
-          account: lib.nameValuePair (secretName account) (pkgs.stubbe.secret { name = secretName account; })
-        ) accounts
-      );
+      services.lys-accounts.accounts = map withIdentityName accounts;
 
-      services.lys-mail.accounts = map withIdentityName accounts;
-
-      systemd.user.services.lys-mail-passwords = {
-        Unit = {
-          Description = "Store the mail passwords from sops in the Secret Service for lys-mail";
-          After = [ "sops-nix.service" ];
-          Wants = [ "sops-nix.service" ];
-          Before = [ "lys-mail.service" ];
-        };
-        Service = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = lib.getExe storePasswords;
-        };
-        Install.WantedBy = [ "lys-mail.service" ];
-      };
+      stubbe.keyring = lib.concatMap (
+        account:
+        map (protocol: {
+          secret = secretName account;
+          label = "lys-mail ${account.id} ${protocol}";
+          attributes = {
+            "xdg:schema" = "dev.stubbe.lys.Mail.Password";
+            account = account.id;
+            inherit protocol;
+          };
+        }) protocols
+      ) accounts;
     };
 }
