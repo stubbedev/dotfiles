@@ -1,9 +1,8 @@
 # Per-machine age recipients. Each machine generates its own post-quantum
 # identities, one for the user and one for the system; the age1... entries that
 # are not age1pq1... are derived from SSH keys and leave once every machine's
-# own are listed. To add a new machine:
-#   1. On any existing machine:   ssh <new-machine> phix whoami | phix trust
-#   2. Commit and push so the new machine can pull and decrypt.
+# own are listed. To enroll a machine, run `phix trust` on it, then commit and
+# push; README.md, SECRETS, has the rest.
 creation_rules:
   # Every file under secrets/ is one opaque blob, encrypted in binary mode.
   - path_regex: secrets/[^/]+$

@@ -888,11 +888,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798126111,
-        "narHash": "sha256-CB39P7X+G5W8sTDY1BRpliTRqPLbZth+GCBx2ml2l60=",
+        "lastModified": 1798711829,
+        "narHash": "sha256-7FX85cuCFSzJXpjRrFlmGoy+uOdhidc7L6g8f9lIjz4=",
         "owner": "stubbedev",
         "repo": "phix",
-        "rev": "4eef4864e6ad1f7ca3fc04b303b2ac437bf1f279",
+        "rev": "4555704f2ddb9632fda472bb658968b5cbf0dc68",
         "type": "github"
       },
       "original": {

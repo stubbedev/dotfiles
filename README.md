@@ -182,17 +182,54 @@ itself and that never leave it (`modules/core/secrets.nix`):
 
 A missing one is created before sops-nix decrypts: the user's by
 `sops-nix.service`, the system's by activation. The recipient lies next to it as
-`key.txt.pub`, readable without root. The phone has only the user's. To make a
-machine's identities recipients, run this on one that can already decrypt, then
-commit, push and switch:
+`key.txt.pub`, readable without root. The phone has only the user's.
+
+### ENROLLING A MACHINE
+
+On the machine itself, after a `phix switch` has made its identities:
 
 ```sh
-ssh laptop phix whoami | phix trust
+git pull
+phix trust        # adds them to .sops.yaml and re-wraps secrets/
+git commit -m "trust: add <host>" .sops.yaml secrets && git push
+phix switch       # then log in again
 ```
 
+Re-wrapping decrypts every secret, so this needs a key that is already a
+recipient; the shared `~/.ssh/id_ed25519` is one for now. A machine without any
+is enrolled from itself through one that can decrypt. Commit and push there,
+then pull and switch here:
+
+```sh
+phix whoami | ssh desktop.local phix trust
+```
+
+`phix trust` rewrites every file in `secrets/`, so two machines enrolled from the
+same commit conflict in all of them. Finish one, push included, before the next.
+If the push is rejected, drop the trust commit and start over:
+`git fetch && git reset --keep origin/master`. That drops every unpushed commit.
+
 A reinstalled machine has new identities: trust those and drop its old ones from
-`.sops.yaml`. The SSH-derived keys (`~/.ssh/id_ed25519` and the host key) still
-decrypt too, until every machine's own identities are recipients.
+`.sops.yaml`.
+
+### DROPPING THE SSH-DERIVED KEYS
+
+The keys derived from `~/.ssh/id_ed25519` and the host keys still decrypt too.
+They go once every machine is enrolled, has pulled and switched, and decrypts
+with its own identities alone. Check that on each one, in this repository; the
+phone has only the first:
+
+```sh
+env -i SOPS_AGE_KEY_FILE="$HOME/.local/share/sops-nix/key.txt" XDG_CONFIG_HOME=/var/empty \
+  "$(command -v sops)" decrypt --input-type binary --output-type binary secrets/github-token >/dev/null
+sudo env -i SOPS_AGE_KEY_FILE=/persist/var/lib/sops-nix/key.txt XDG_CONFIG_HOME=/var/empty \
+  "$(command -v sops)" decrypt --input-type binary --output-type binary secrets/github-token >/dev/null
+```
+
+The steps after that are in
+[#12](https://github.com/stubbedev/dotfiles/issues/12). The last is to replace the
+secret values: this repository is public, and its history keeps copies wrapped
+for the old keys.
 
 ## ANDROID HOST
 
