@@ -10,6 +10,13 @@ _: {
       vision = "vision";
       reasoning = "reasoning";
 
+      withArgv =
+        server:
+        server
+        // {
+          command = lib.optional (server.command != null) server.command ++ server.args;
+        };
+
       discovered = provider: { discover-models = true; } // provider;
 
       # `secret` is the file under secrets/ with the API key; the rest is lys's
@@ -117,20 +124,17 @@ _: {
           small-effort = "low";
           max-output = 128000;
           approvals = "never";
+          hooks = config.stubbe.agentHooks.lys;
+          language-servers = config.stubbe.lsp.clients.lys;
+          mcp-servers = lib.mapAttrs (
+            _: server:
+            lib.hm.mcp.transformMcpServer {
+              inherit server;
+              exclude = [ "args" ];
+              extraTransforms = [ withArgv ];
+            }
+          ) config.programs.mcp.servers;
         };
-      };
-
-      services.lys-agents = {
-        hooks = config.stubbe.agentHooks.lys;
-        languageServers = config.stubbe.lsp.clients.lys;
-        mcpServers = lib.mapAttrs (
-          _: server:
-          lib.hm.mcp.transformMcpServer {
-            inherit server;
-            exclude = [ "enabled" ];
-            extraTransforms = [ lib.hm.mcp.addType ];
-          }
-        ) config.programs.mcp.servers;
       };
     };
 }

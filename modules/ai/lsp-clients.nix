@@ -152,7 +152,7 @@ _: {
       options.stubbe.lsp.clients = lib.mkOption {
         type = lib.types.raw;
         internal = true;
-        description = "lys-agents' `languageServers` option and Claude's `.lsp.json`, rendered from the shared inventory.";
+        description = "lys-shell's `agents.language-servers` setting and Claude's `.lsp.json`, rendered from the shared inventory.";
       };
 
       config.stubbe.lsp.clients = {

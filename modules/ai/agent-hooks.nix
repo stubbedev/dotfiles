@@ -179,17 +179,14 @@ _: {
         )
         + ")$";
 
-      renderFor =
-        engine: entry: engineHooks:
-        lib.mapAttrs (_: map (entry engine)) (lib.groupBy (hook: hook.event) engineHooks);
-
-      toLys = engine: hook: {
-        matcher = matcherFor engine hook;
+      toLys = hook: {
+        inherit (hook) event;
+        matcher = matcherFor "lys" hook;
         command = [ hook.command ];
       };
 
-      toClaude = engine: hook: {
-        matcher = matcherFor engine hook;
+      toClaude = hook: {
+        matcher = matcherFor "claude" hook;
         hooks = [
           {
             type = "command";
@@ -202,14 +199,14 @@ _: {
       options.stubbe.agentHooks = lib.mkOption {
         type = lib.types.raw;
         internal = true;
-        description = "lys-agents' `hooks` option and Claude Code's `hooks` setting, rendered from the shared inventory.";
+        description = "lys-shell's `agents.hooks` setting and Claude Code's `hooks` setting, rendered from the shared inventory.";
       };
 
       config.stubbe.agentHooks = {
-        lys = renderFor "lys" toLys hooks;
+        lys = map toLys hooks;
       }
       // lib.optionalAttrs config.features.claudeCode {
-        claude = renderFor "claude" toClaude claudeHooks;
+        claude = lib.mapAttrs (_: map toClaude) (lib.groupBy (hook: hook.event) claudeHooks);
       };
     };
 }
