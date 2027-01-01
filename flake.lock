@@ -525,11 +525,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798790169,
-        "narHash": "sha256-y+Y7EcjG3GihZIbmKNoBDXUzFFQeZ8yq/q7IEcviKU8=",
+        "lastModified": 1798805422,
+        "narHash": "sha256-hA5YDCiWwGFu7CmWtzmJkIPTcVDbcaQrKTLTH3yVcPg=",
         "owner": "stubbedev",
         "repo": "lys",
-        "rev": "ef0af89aaa23c8a6618174f3814995a234137076",
+        "rev": "31c2416da865f534af6ba1cac7ddd7bb3fb11116",
         "type": "github"
       },
       "original": {
@@ -1100,11 +1100,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798457057,
-        "narHash": "sha256-a6de7QHv+EDS3pc5tlOQ/v49tLDy9SWW8DFxKXe5pck=",
+        "lastModified": 1798812401,
+        "narHash": "sha256-ffaAl+wAF9QLBzxl8Eu0Yb5nDqY73s7UvFGrw9o2Kh4=",
         "owner": "Tusk-PHP",
         "repo": "lsp",
-        "rev": "aa80c68d0b4d0b67386c7990fc69d3e126d891a8",
+        "rev": "6fb7809751be2a556ef4b4a812b1602283ad2151",
         "type": "github"
       },
       "original": {
