@@ -6,6 +6,62 @@
       shellHook =
         event: (lib.head (lib.head referenceHome.stubbe.agentHooks.claude.${event}).hooks).command;
 
+      antigravityHook =
+        event:
+        (lib.head (lib.head referenceHome.stubbe.agentHooks.antigravity.agent-hooks.${event}).hooks)
+        .command;
+
+      antigravityEdits = [
+        {
+          args = {
+            Path = "a.go";
+            Target = "x";
+            Replacement = "// note\nx";
+          };
+          flagged = true;
+        }
+        {
+          args = {
+            Path = "a.go";
+            Edits = [
+              {
+                Target = "x";
+                Replacement = "y";
+              }
+              {
+                Target = "z";
+                Replacement = "// note\nz";
+              }
+            ];
+          };
+          flagged = true;
+        }
+        {
+          args = {
+            Path = "a.go";
+            Content = "// note\n";
+          };
+          flagged = true;
+        }
+        {
+          args = {
+            Path = "a.go";
+            Target = "// note\nx";
+            Replacement = "// note\ny";
+          };
+          flagged = false;
+        }
+        {
+          args = {
+            Path = "a.go";
+            Target = "x";
+            Replacement = "// note\nx";
+          };
+          error = "target not found";
+          flagged = false;
+        }
+      ];
+
       removals = {
         denied = [
           "rm -rf $a/$b"
@@ -89,6 +145,7 @@
         env = {
           removals = builtins.toJSON removals;
           prompts = builtins.toJSON prompts;
+          antigravityEdits = builtins.toJSON antigravityEdits;
         };
         text = ''
           expect_guard() {
@@ -102,6 +159,25 @@
           }
           expect_guard 2 denied
           expect_guard 0 allowed
+
+          expect_antigravity_guard() {
+            local expected=$1 command decision
+            while IFS= read -r command; do
+              decision=$(jq -n --arg command "$command" '{toolCall: {name: "run_command", args: {CommandLine: $command}}}' |
+                ${antigravityHook "PreToolUse"} | jq -r '.decision // "none"')
+              [[ "$decision" == "$expected" ]] ||
+                { echo "checks.agent-hooks: antigravity guard answered $decision, expected $expected: $command" >&2; exit 1; }
+            done < <(jq -r --arg verdict "$2" '.[$verdict][]' <<<"$removals")
+          }
+          expect_antigravity_guard deny denied
+          expect_antigravity_guard none allowed
+
+          while IFS= read -r edit; do
+            flagged=$(jq '{toolCall: {args}, error}' <<<"$edit" |
+              ${antigravityHook "PostToolUse"} | jq 'has("overwriteResult")')
+            [[ "$flagged" == "$(jq .flagged <<<"$edit")" ]] ||
+              { echo "checks.agent-hooks: antigravity slop check answered $flagged: $edit" >&2; exit 1; }
+          done < <(jq -c '.[]' <<<"$antigravityEdits")
 
           while IFS= read -r prompt; do
             behavior=$(jq '.hook_event_name = "PermissionRequest"' <<<"$prompt" |

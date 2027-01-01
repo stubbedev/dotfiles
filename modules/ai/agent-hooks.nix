@@ -11,16 +11,19 @@ _: {
         shell = {
           lys = "shell";
           claude = "Bash";
+          antigravity = "run_command";
         };
         edit = {
           lys = "edit";
           claude = "Edit";
+          antigravity = "edit_file";
         };
         multiEdit.claude = "MultiEdit";
         any.claude = ".*";
         write = {
           lys = "write";
           claude = "Write";
+          antigravity = "write_file";
         };
       };
 
@@ -146,6 +149,53 @@ _: {
         '';
       };
 
+      # Antigravity names the tool arguments differently and reads the verdict
+      # as JSON on stdout; a non-zero exit there lets the call through.
+      antigravityAdapter = pkgs.stubbe.bashApp {
+        name = "agent-antigravity-hook";
+        runtimeInputs = [ pkgs.jq ];
+        text = ''
+          verdict=$1
+          hook=$2
+
+          payload=$(jq '
+            select((.error // "") == "")
+            | .toolCall.args
+            | {
+                tool_input: (
+                  if has("CommandLine") then {command: .CommandLine}
+                  elif has("Content") then {file_path: .Path, content: .Content}
+                  else {
+                    file_path: .Path,
+                    edits: [(.Edits // [.])[] | {old_string: .Target, new_string: .Replacement}]
+                  }
+                  end
+                )
+              }
+          ')
+          if [[ -z "$payload" ]]; then
+            printf '{}\n'
+            exit 0
+          fi
+
+          status=0
+          message=$("$hook" <<<"$payload" 2>&1 >/dev/null) || status=$?
+          case "$status" in
+            0) printf '{}\n' ;;
+            2) jq -n --arg message "$message" "$verdict" ;;
+            *)
+              printf '%s failed with status %s: %s\n' "$hook" "$status" "$message" >&2
+              exit "$status"
+              ;;
+          esac
+        '';
+      };
+
+      antigravityVerdicts = {
+        PreToolUse = ''{decision: "deny", reason: $message}'';
+        PostToolUse = ''{overwriteResult: "The edit was applied. \($message)"}'';
+      };
+
       hooks = [
         {
           event = "PreToolUse";
@@ -185,28 +235,43 @@ _: {
         command = [ hook.command ];
       };
 
-      toClaude = hook: {
-        matcher = matcherFor "claude" hook;
+      toMatcherGroup = engine: command: hook: {
+        matcher = matcherFor engine hook;
         hooks = [
           {
             type = "command";
-            inherit (hook) command;
+            inherit command;
           }
         ];
       };
+
+      toClaude = hook: toMatcherGroup "claude" hook.command hook;
+
+      toAntigravity =
+        hook:
+        toMatcherGroup "antigravity" (lib.escapeShellArgs [
+          (lib.getExe antigravityAdapter)
+          antigravityVerdicts.${hook.event}
+          hook.command
+        ]) hook;
+
+      byEvent = render: list: lib.mapAttrs (_: map render) (lib.groupBy (hook: hook.event) list);
     in
     {
       options.stubbe.agentHooks = lib.mkOption {
         type = lib.types.raw;
         internal = true;
-        description = "lys-shell's `agents.hooks` setting and Claude Code's `hooks` setting, rendered from the shared inventory.";
+        description = "lys-shell's `agents.hooks` setting, Claude Code's `hooks` setting and Antigravity's `hooks.json`, rendered from the shared inventory.";
       };
 
       config.stubbe.agentHooks = {
         lys = map toLys hooks;
       }
       // lib.optionalAttrs config.features.claudeCode {
-        claude = lib.mapAttrs (_: map toClaude) (lib.groupBy (hook: hook.event) claudeHooks);
+        claude = byEvent toClaude claudeHooks;
+      }
+      // lib.optionalAttrs config.features.antigravity {
+        antigravity.agent-hooks = byEvent toAntigravity hooks;
       };
     };
 }

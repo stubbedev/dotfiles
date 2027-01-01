@@ -491,6 +491,8 @@ _: {
         out of clean ways to divide it, goes in the report too.
       '';
 
+      localRules = "~/.claude/local.md";
+
       # Claude Code and lys-agents both read ~/.claude/CLAUDE.md and
       # ~/.claude/skills: one file, no copy to keep in sync.
       issuesSkill = ''
@@ -537,11 +539,17 @@ _: {
     lib.mkMerge [
       (lib.mkIf config.features.claudeCode {
         programs.claude-code = {
-          context = rules + "\n@~/.claude/local.md\n";
+          context = rules + "\n@${localRules}\n";
           inherit skills;
         };
       })
-      (lib.mkIf (config.features.lys && !config.features.claudeCode) {
+      (lib.mkIf config.features.antigravity {
+        programs.antigravity-cli = {
+          context.AGENTS = rules + "\n@[local rules](${localRules})\n";
+          inherit skills;
+        };
+      })
+      (lib.mkIf ((config.features.lys || config.features.antigravity) && !config.features.claudeCode) {
         home.file = {
           ".agents/AGENTS.md".text = rules;
         }
