@@ -9,7 +9,8 @@ _: {
         enableMcpIntegration = true;
         mutableSettings = true;
         settings = {
-          editorMode = "vim";
+          altScreenMode = "always";
+          editorMode = "default";
           toolPermission = "always-proceed";
           allowNonWorkspaceAccess = true;
         };
