@@ -121,6 +121,13 @@
       flake = false;
     };
 
+    # nixpkgs' ladybird does not build with cargo 1.100. This tracks
+    # https://github.com/NixOS/nixpkgs/pull/584562, which updates it.
+    nixpkgs-ladybird = {
+      url = "github:NixOS/nixpkgs/pull/584562/head";
+      flake = false;
+    };
+
     wrappers = {
       url = "github:BirdeeHub/nix-wrapper-modules";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -680,6 +680,23 @@
         "type": "github"
       }
     },
+    "nixpkgs-ladybird": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797853101,
+        "narHash": "sha256-uWfijkdOafP8o+n9+YtaGGhCxyJbnf252yEg++POkB4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d86b8672c45acbac5313adb2173d79a30583d7d3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "pull/584562/head",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-lib": {
       "locked": {
         "lastModified": 1795928076,
@@ -923,6 +940,7 @@
         "maestro": "maestro",
         "nix-on-droid": "nix-on-droid",
         "nixpkgs": "nixpkgs_3",
+        "nixpkgs-ladybird": "nixpkgs-ladybird",
         "phix": "phix",
         "shell-lsp": "shell-lsp",
         "sops-nix": "sops-nix",

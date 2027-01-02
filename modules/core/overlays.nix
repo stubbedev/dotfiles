@@ -53,6 +53,16 @@ in
             '';
       };
 
+      ladybird =
+        final: prev:
+        let
+          updated = final.callPackage "${inputs.nixpkgs-ladybird}/pkgs/by-name/la/ladybird/package.nix" { };
+        in
+        {
+          ladybird =
+            if lib.versionAtLeast prev.ladybird.version updated.version then prev.ladybird else updated;
+        };
+
       hid-parser-flit-core-3 = _final: prev: {
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
           (pyFinal: pyPrev: {
