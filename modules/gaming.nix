@@ -17,7 +17,7 @@ _: {
 
       environment.systemPackages = [
         pkgs.winetricks
-        pkgs.pkgsCross.mingwW64.stdenv.cc
+        pkgs.pkgsCross.mingw-msvcrt-x86_64.stdenv.cc
       ];
 
       # PengVIn builds its FSR multi-frame generation shim against a hardcoded /usr/include.
