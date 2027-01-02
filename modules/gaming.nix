@@ -15,7 +15,18 @@ _: {
 
       programs.gamemode.enable = true;
 
-      environment.systemPackages = [ pkgs.winetricks ];
+      environment.systemPackages = [
+        pkgs.winetricks
+        pkgs.pkgsCross.mingwW64.stdenv.cc
+      ];
+
+      # PengVIn builds its FSR multi-frame generation shim against a hardcoded /usr/include.
+      systemd.tmpfiles.rules =
+        map (dir: "L+ /usr/include/${dir} - - - - ${pkgs.vulkan-headers}/include/${dir}")
+          [
+            "vulkan"
+            "vk_video"
+          ];
     };
 
   flake.modules.homeManager.gaming =
